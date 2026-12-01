@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pend Management · OPEX</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f3f6fa;
+    color: #172235;
+    font-size: 14px;
+  }
+  .portal-head {
+    background: #142238; color: #fff; padding: 12px 22px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .portal-head .brand-link {
+    color: #fff; text-decoration: none; font-weight: 700;
+    letter-spacing: 1px; font-size: 18px;
+  }
+  .portal-head .brand-link span { color: #60a5fa; font-weight: 300; }
+  .portal-head nav { display: flex; gap: 14px; }
+  .portal-head nav a {
+    color: #d2deed; text-decoration: none; font-size: 13px; font-weight: 600;
+  }
+  .portal-head nav a:hover { color: #fff; }
+  .portal-head nav a.active { color: #60a5fa; }
+
+  main { max-width: 1500px; margin: 24px auto; padding: 0 20px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: #64748b; margin-bottom: 20px; font-size: 13px; }
+
+  .panel {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 20px; box-shadow: 0 5px 20px #1422380a; margin-bottom: 16px;
+  }
+  .panel h2 { font-size: 16px; margin: 0 0 12px; }
+  .panel .hint { color: #64748b; font-size: 12px; margin: 0 0 12px; }
+
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .row.spread { justify-content: space-between; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px; margin-bottom: 16px;
+  }
+  .kpi {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 12px 14px; box-shadow: 0 5px 20px #1422380a;
+  }
+  .kpi label { font-size: 11px; color: #64748b; display: block; margin-bottom: 4px; }
+  .kpi b { font-size: 22px; display: block; }
+
+  .scope-tabs {
+    display: flex; gap: 4px; margin-bottom: 18px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .scope-tabs button {
+    background: transparent; border: 0; padding: 10px 18px;
+    color: #64748b; font-weight: 600; font-size: 13px; cursor: pointer;
+    border-bottom: 3px solid transparent;
+  }
+  .scope-tabs button.active { color: #2563eb; border-bottom-color: #2563eb; }
+  .scope-tabs button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .filters {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px; margin-bottom: 14px;
+  }
+
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block; font-size: 11px; font-weight: 700;
+    color: #5b687c; margin-bottom: 4px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .field .req { color: #dc2626; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 9px 11px; border: 1px solid #d5deea;
+    border-radius: 7px; font-size: 13px; font-family: inherit;
+    background: #fff; color: #172235;
+  }
+  .field textarea { min-height: 70px; resize: vertical; }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+  }
+
+  .toggle-row {
+    display: flex; align-items: center; gap: 8px;
+    background: #f8fafc; padding: 8px 12px; border-radius: 7px;
+    font-size: 12px; color: #334155;
+  }
+  .toggle-row input[type=checkbox] { width: auto; margin: 0; }
+
+  button.primary   { background: #2563eb; color: #fff; }
+  button.success   { background: #16a34a; color: #fff; }
+  button.warn      { background: #f59e0b; color: #fff; }
+  button.danger    { background: #dc2626; color: #fff; }
+  button.secondary { background: #e2e8f0; color: #334155; }
+  button.primary, button.success, button.warn, button.danger, button.secondary {
+    border: 0; border-radius: 7px; padding: 9px 14px;
+    font-weight: 600; cursor: pointer; font-size: 13px;
+  }
+  button.small { padding: 5px 10px; font-size: 12px; }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+  button.primary:hover:not(:disabled)   { background: #1d4ed8; }
+  button.success:hover:not(:disabled)   { background: #15803d; }
+  button.warn:hover:not(:disabled)      { background: #d97706; }
+  button.danger:hover:not(:disabled)    { background: #b91c1c; }
+  button.secondary:hover:not(:disabled) { background: #cbd5e1; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+  th {
+    background: #f8fafc; font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.04em; color: #64748b; font-weight: 700;
+  }
+  tr:hover td { background: #f8fafc; }
+  tr.closed-row td { opacity: 0.65; }
+  .empty { padding: 30px; text-align: center; color: #64748b; font-size: 13px; }
+
+  .pill {
+    display: inline-block; border-radius: 99px; padding: 3px 9px;
+    font-size: 10px; font-weight: 700; white-space: nowrap;
+  }
+  .pill.open              { background: #dbeafe; color: #1e40af; }
+  .pill.in-progress       { background: #ede9fe; color: #5b21b6; }
+  .pill.awaiting-customer { background: #fef3c7; color: #92400e; }
+  .pill.escalated         { background: #fee2e2; color: #991b1b; }
+  .pill.resolved          { background: #dcfce7; color: #166534; }
+  .pill.cancelled         { background: #e5e7eb; color: #374151; }
+
+  .pill.priority-low      { background: #e2e8f0; color: #475569; }
+  .pill.priority-medium   { background: #dbeafe; color: #1e40af; }
+  .pill.priority-high     { background: #fed7aa; color: #9a3412; }
+  .pill.priority-critical { background: #fecaca; color: #991b1b; }
+
+  .age.fresh    { background: #dcfce7; color: #166534; }
+  .age.normal   { background: #dbeafe; color: #1e40af; }
+  .age.ageing   { background: #fef3c7; color: #92400e; }
+  .age.critical { background: #fee2e2; color: #991b1b; }
+  .age.closed-age { background: #e5e7eb; color: #475569; }
+
+  .detail-grid {
+    display: grid; grid-template-columns: 180px 1fr; gap: 8px 16px; font-size: 13px;
+  }
+  .detail-grid .muted { color: #64748b; font-weight: 600; font-size: 11px; text-transform: uppercase; }
+
+  .update-item {
+    padding: 10px 14px; border-left: 3px solid #cbd5e1;
+    background: #f8fafc; margin-bottom: 6px; border-radius: 0 7px 7px 0;
+  }
+  .update-item .meta { font-size: 11px; color: #64748b; margin-top: 3px; }
+  .update-item .transition {
+    font-size: 11px; color: #475569; margin: 4px 0; font-weight: 600;
+  }
+
+  .decision-box {
+    background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px;
+    padding: 16px; margin-top: 16px;
+  }
+  .decision-box h3 { margin: 0 0 10px; font-size: 14px; }
+  .decision-box.closed {
+    background: #f0fdf4; border-color: #86efac; border-style: solid;
+  }
+  .decision-box.closed h3 { color: #166534; }
+  .action-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .action-tabs button {
+    background: #fff; border: 1px solid #cbd5e1; border-radius: 7px;
+    padding: 8px 12px; font-weight: 600; font-size: 12px; cursor: pointer;
+    color: #334155;
+  }
+  .action-tabs button.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+  .connect-panel { text-align: center; padding: 40px 20px; }
+  .connect-panel .icon { font-size: 48px; color: #2563eb; margin-bottom: 10px; }
+
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #172235; color: #fff; padding: 12px 20px;
+    border-radius: 8px; font-size: 13px; z-index: 9999;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+  #toast.error { background: #991b1b; }
+  #toast.ok    { background: #166534; }
+
+  @media (max-width: 800px) {
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+    .detail-grid { grid-template-columns: 1fr; }
+    .portal-head nav { order: 3; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="portal-head">
+  <a href="index.html" class="brand-link">OPEX <span>CONTROL</span></a>
+  <nav>
+    <a href="submit.html">Form Workspace</a>
+    <a href="review.html">Supervisor Review</a>
+    <a href="pend.html" class="active">Pend Management</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="processing.html">Processing &amp; Pending</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Pend management</h1>
+  <div class="sub">Track and resolve pended submissions through their lifecycle: Open &rarr; In Progress &rarr; Awaiting Customer &rarr; Resolved.</div>
+
+  <div id="app"></div>
+</main>
+
+<div id="toast" hidden></div>
+
+<script src="js/opex-session.js"></script>
+<script src="js/opex-common.js"></script>
+
+<script>
+(async function () {
+  "use strict";
+
+  var $ = function (s) { return document.querySelector(s); };
+  var E = OPEX.esc;
+
+  function toast(msg, kind) {
+    var t = $("#toast");
+    t.textContent = msg;
+    t.className = kind || "";
+    t.hidden = false;
+    clearTimeout(window.__toastT);
+    window.__toastT = setTimeout(function () { t.hidden = true; }, 3500);
+  }
+
+  window.__OPEX_INITED__ = true;
+
+  // Restore shared folder
+  var store = new OPEX.Store();
+  var connected = false;
+  try { connected = await store.restore(); }
+  catch (e) { console.warn("restore failed:", e); }
+  window.__OPEX_STORE__ = store;
+
+  if (!connected) { showConnectScreen(); return; }
+
+  // Match Windows user
+  var us = await OPEX.users(store);
+  var windowsUser = (window.OPEXSession && window.OPEXSession.getWindowsUser()) || "";
+  var actor = null;
+  if (windowsUser) {
+    var lower = windowsUser.toLowerCase();
+    actor =
+      us.find(function (u) { return (u.windows_id || "").toLowerCase() === lower; }) ||
+      us.find(function (u) { return (u.employee_id || "").toLowerCase() === lower; }) ||
+      null;
+  }
+  if (!actor || actor.is_active === false) {
+    document.body.innerHTML =
+      '<div style="font-family:Segoe UI,Arial;padding:60px 20px;text-align:center;background:#f3f6fa;color:#172235;min-height:100vh">' +
+      '<div style="max-width:500px;margin:0 auto;background:#fff;padding:36px;border-radius:12px;box-shadow:0 10px 40px #1422380f">' +
+      '<div style="font-size:48px;color:#dc2626">&#9888;</div>' +
+      '<h1 style="margin:10px 0 6px">Access denied</h1>' +
+      '<p style="color:#64748b">Windows user <b>' + E(windowsUser || "(none)") + '</b> is not registered or is inactive.</p>' +
+      '<button onclick="OPEX.disconnect()" style="margin-top:14px;background:#7f1d1d;color:#fff;border:0;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer">Disconnect folder</button>' +
+      '</div></div>';
+    return;
+  }
+
+  window.OPEX_USER = actor;
+  renderSessionPill();
+
+  // ---------- Caches ----------
+  var cache = { submissions: null, users: null, dropdowns: null, forms: null };
+  async function cSubmissions() {
+    if (!cache.submissions) cache.submissions = await OPEX.latestRecords(store);
+    return cache.submissions;
+  }
+  async function cUsers() {
+    if (!cache.users) cache.users = us;
+    return cache.users;
+  }
+  async function cDropdowns() {
+    if (!cache.dropdowns) {
+      var x = await store.read("_system/dropdowns.json", { dropdowns: {} });
+      cache.dropdowns = x.dropdowns || {};
+    }
+    return cache.dropdowns;
+  }
+  async function cForms() {
+    if (!cache.forms) cache.forms = await OPEX.forms(store);
+    return cache.forms;
+  }
+  function invalidate(k) { cache[k] = null; }
+
+  // ---------- Scope / role helpers ----------
+  function isSupervisor() { return ["supervisor", "admin", "builder"].includes(actor.role); }
+  function isAdmin() { return ["admin", "builder"].includes(actor.role); }
+
+  // ---------- State ----------
+  var state = {
+    scope: isSupervisor() ? "team" : "my",
+    showClosed: false,
+    filters: {
+      status: "",
+      category: "",
+      subCategory: "",
+      priority: "",
+      assignee: "",
+      age: "",
+      search: ""
+    }
+  };
+
+  await renderMain();
+
+  setInterval(async function () {
+    if (document.querySelector(".decision-box")) return;
+    try {
+      invalidate("submissions");
+      await renderMain();
+    } catch (e) { console.warn("refresh failed:", e); }
+  }, 10000);
+
+  // ============ CORE PROJECTION ============
+
+  // A submission is a "pend record" if it was EVER pended.
+  // Detect this via: current status = pended, OR has pend_lifecycle_status set, OR has pend_updates array.
+  function isPendRecord(r) {
+    if (r.status === "pended") return true;
+    if (r.pend_lifecycle_status) return true;
+    if (r.pend_updates && r.pend_updates.length) return true;
+    return false;
+  }
+
+  function derivedLifecycleStatus(r) {
+    // Prefer explicit lifecycle_status if set
+    if (r.pend_lifecycle_status) return r.pend_lifecycle_status;
+    // Fallback: if submission is still pended, treat as "Open"
+    if (r.status === "pended") return "Open";
+    // If submission flipped to responded/approved/rejected after a pend, it's resolved/cancelled implicitly
+    if (r.status === "responded") return "Resolved";
+    if (r.status === "approved")  return "Resolved";
+    if (r.status === "rejected")  return "Cancelled";
+    return "Open";
+  }
+
+  function pendsFromSubmissions(subs) {
+    return subs.filter(isPendRecord).map(function (r) {
+      return {
+        submission_id:   r.submission_id,
+        form_id:         r.form_id,
+        form_name:       r.form_name,
+        version:         r.version,
+        submission_status: r.status,
+        submitted_by:    r.submitted_by,
+        submitted_by_name: r.submitted_by_name,
+        team_id:         r.team_id || "",
+        submitted_at:    r.submitted_at,
+        pended_at:       r.reviewed_at || r.submitted_at,
+        pended_by:       r.pended_by || r.reviewed_by,
+        pended_by_name:  r.pended_by_name || r.reviewed_by_name || "",
+        category:        r.pend_category || "",
+        sub_category:    r.pend_sub_category || "",
+        priority:        r.pend_priority || "Medium",
+        due_date:        r.pend_due_date || "",
+        reason:          r.review_reason || "",
+        lifecycle_status: derivedLifecycleStatus(r),
+        assignee:        r.pend_assignee || r.submitted_by,
+        assignee_name:   r.pend_assignee_name || r.submitted_by_name,
+        updates:         r.pend_updates || [],
+        _raw: r
+      };
+    });
+  }
+
+  function inScope(p) {
+    if (state.scope === "all") return isAdmin();
+    if (state.scope === "team") {
+      if (!isSupervisor()) return false;
+      if (isAdmin()) return true;
+      return p.team_id === actor.team_id;
+    }
+    return p.submitted_by === actor.user_id || p.assignee === actor.user_id;
+  }
+
+  function isClosed(p) {
+    return ["Resolved", "Cancelled"].includes(p.lifecycle_status);
+  }
+
+  function ageBucketKey(p) {
+    if (isClosed(p)) return "closed";
+    var days = (Date.now() - new Date(p.pended_at).getTime()) / 86400000;
+    if (days < 1) return "fresh";
+    if (days < 3) return "normal";
+    if (days < 7) return "ageing";
+    return "critical";
+  }
+
+  function daysOpen(p) {
+    var ref = (p.updates && p.updates.length && isClosed(p))
+      ? p.updates[p.updates.length - 1].at
+      : new Date().toISOString();
+    var days = (new Date(ref).getTime() - new Date(p.pended_at).getTime()) / 86400000;
+    return days < 1 ? "<1d" : Math.floor(days) + "d";
+  }
+
+  function applyFilters(pends) {
+    var f = state.filters;
+    return pends.filter(function (p) {
+      if (!state.showClosed && isClosed(p)) return false;
+      if (f.status && p.lifecycle_status !== f.status) return false;
+      if (f.category && p.category !== f.category) return false;
+      if (f.subCategory && p.sub_category !== f.subCategory) return false;
+      if (f.priority && p.priority !== f.priority) return false;
+      if (f.assignee && p.assignee !== f.assignee) return false;
+      if (f.age && ageBucketKey(p) !== f.age) return false;
+      if (f.search) {
+        var needle = f.search.toLowerCase();
+        var hay = [p.submission_id, p.form_name, p.submitted_by_name, p.category, p.sub_category, p.reason, p.assignee_name].join(" ").toLowerCase();
+        if (hay.indexOf(needle) < 0) return false;
+      }
+      return true;
+    });
+  }
+
+  // ============ RENDER ============
+
+  function showConnectScreen() {
+    var wu = (window.OPEXSession && window.OPEXSession.getWindowsUser()) || "";
+    $("#app").innerHTML =
+      '<div class="panel connect-panel">' +
+      '<div class="icon">&#128193;</div>' +
+      '<h2>Connect your shared OPEX folder</h2>' +
+      '<p>Select the same shared folder the OPEX administrator pointed you to.</p>' +
+      (wu ? '<p style="color:#166534">Detected Windows user: <b>' + E(wu) + '</b></p>' : '') +
+      '<button id="connectBtn" class="primary" style="padding:12px 24px;font-size:14px">Connect shared folder</button>' +
+      '</div>';
+    OPEX.bindConnectButton($("#connectBtn"));
+  }
+
+  function renderSessionPill() {
+    var existing = document.getElementById("opex-session-bar");
+    if (existing) existing.remove();
+
+    var bar = document.createElement("div");
+    bar.id = "opex-session-bar";
+    bar.style.cssText =
+      "position:fixed;top:10px;right:14px;z-index:99999;" +
+      "display:inline-flex;align-items:center;gap:8px;" +
+      "background:#20334d;color:#fff;padding:6px 10px;" +
+      "border-radius:999px;font-size:12px;border:1px solid #40516b;" +
+      "box-shadow:0 4px 14px rgba(0,0,0,.25);" +
+      "font-family:Segoe UI,Arial,sans-serif";
+    bar.innerHTML =
+      '<span><span style="color:#86efac">&#9679;</span> <b>' + E(actor.full_name) + '</b>' +
+      ' <span style="color:#a7b8d1">' + E(actor.role.toUpperCase()) +
+      (actor.team_id ? " &middot; " + E(actor.team_id) : "") + '</span>' +
+      (windowsUser ? ' <span style="color:#a7b8d1;font-size:10px">(' + E(windowsUser) + ')</span>' : '') +
+      '</span>' +
+      '<button id="opex-disconnect" type="button" style="background:#7f1d1d;color:#fff;border:0;' +
+      'border-radius:6px;padding:6px 10px;font-weight:600;cursor:pointer;font-size:11px">Disconnect folder</button>';
+    document.body.appendChild(bar);
+    document.getElementById("opex-disconnect").addEventListener("click", function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (!window.confirm("Disconnect the shared OPEX folder and clear your session?")) return;
+      OPEX.disconnect();
+    });
+  }
+
+  async function renderMain() {
+    var subs = await cSubmissions();
+    var allPends = pendsFromSubmissions(subs);
+    var inMyScope = allPends.filter(inScope);
+
+    // KPIs are based on the full scope (ignoring showClosed/filters) so counts don't change as user toggles
+    var open      = inMyScope.filter(function (p) { return p.lifecycle_status === "Open"; }).length;
+    var inProg    = inMyScope.filter(function (p) { return p.lifecycle_status === "In Progress"; }).length;
+    var awaiting  = inMyScope.filter(function (p) { return p.lifecycle_status === "Awaiting Customer"; }).length;
+    var escalated = inMyScope.filter(function (p) { return p.lifecycle_status === "Escalated"; }).length;
+    var resolved  = inMyScope.filter(function (p) { return p.lifecycle_status === "Resolved"; }).length;
+    var critical  = inMyScope.filter(function (p) { return ageBucketKey(p) === "critical" && !isClosed(p); }).length;
+
+    var filtered = applyFilters(inMyScope);
+
+    var categories = Array.from(new Set(allPends.map(function (p) { return p.category; }).filter(Boolean))).sort();
+    var subCategories = state.filters.category
+      ? Array.from(new Set(allPends.filter(function (p) { return p.category === state.filters.category; }).map(function (p) { return p.sub_category; }).filter(Boolean))).sort()
+      : [];
+    var assignees = Array.from(new Set(allPends.map(function (p) { return p.assignee_name; }).filter(Boolean))).sort();
+
+    $("#app").innerHTML =
+      // KPIs
+      '<div class="kpis">' +
+        '<div class="kpi"><label>Open</label><b>' + open + '</b></div>' +
+        '<div class="kpi"><label>In Progress</label><b>' + inProg + '</b></div>' +
+        '<div class="kpi"><label>Awaiting Customer</label><b>' + awaiting + '</b></div>' +
+        '<div class="kpi"><label>Escalated</label><b>' + escalated + '</b></div>' +
+        '<div class="kpi"><label>Resolved</label><b>' + resolved + '</b></div>' +
+        '<div class="kpi" style="border-color:#fecaca"><label style="color:#991b1b">Critical age</label><b style="color:#991b1b">' + critical + '</b></div>' +
+      '</div>' +
+
+      // Scope tabs
+      '<div class="scope-tabs">' +
+        '<button data-scope="my"   class="' + (state.scope === "my"   ? "active" : "") + '">My pends</button>' +
+        '<button data-scope="team" class="' + (state.scope === "team" ? "active" : "") + '"' + (!isSupervisor() ? " disabled title=\"Supervisors only\"" : "") + '>Team pends</button>' +
+        '<button data-scope="all"  class="' + (state.scope === "all"  ? "active" : "") + '"' + (!isAdmin() ? " disabled title=\"Admins only\"" : "") + '>All pends</button>' +
+      '</div>' +
+
+      // Filters
+      '<div class="panel">' +
+      '<div class="filters">' +
+        '<div class="field"><label>Lifecycle status</label><select id="fStatus">' +
+          '<option value="">All</option>' +
+          ["Open","In Progress","Awaiting Customer","Escalated","Resolved","Cancelled"].map(function (s) {
+            return '<option' + (state.filters.status === s ? " selected" : "") + '>' + s + '</option>';
+          }).join("") +
+        '</select></div>' +
+        '<div class="field"><label>Category</label><select id="fCat">' +
+          '<option value="">All</option>' +
+          categories.map(function (c) { return '<option' + (state.filters.category === c ? " selected" : "") + '>' + E(c) + '</option>'; }).join("") +
+        '</select></div>' +
+        '<div class="field"><label>Sub-category</label><select id="fSub"' + (!subCategories.length ? " disabled" : "") + '>' +
+          '<option value="">All</option>' +
+          subCategories.map(function (s) { return '<option' + (state.filters.subCategory === s ? " selected" : "") + '>' + E(s) + '</option>'; }).join("") +
+        '</select></div>' +
+        '<div class="field"><label>Priority</label><select id="fPri">' +
+          '<option value="">All</option>' +
+          ["Low","Medium","High","Critical"].map(function (p) {
+            return '<option' + (state.filters.priority === p ? " selected" : "") + '>' + p + '</option>';
+          }).join("") +
+        '</select></div>' +
+        '<div class="field"><label>Assignee</label><select id="fAssignee">' +
+          '<option value="">All</option>' +
+          assignees.map(function (a) { return '<option' + (state.filters.assignee === a ? " selected" : "") + '>' + E(a) + '</option>'; }).join("") +
+        '</select></div>' +
+        '<div class="field"><label>Age</label><select id="fAge">' +
+          '<option value="">All</option>' +
+          '<option value="fresh"' + (state.filters.age === "fresh" ? " selected" : "") + '>Fresh (<1d)</option>' +
+          '<option value="normal"' + (state.filters.age === "normal" ? " selected" : "") + '>Normal (1-3d)</option>' +
+          '<option value="ageing"' + (state.filters.age === "ageing" ? " selected" : "") + '>Ageing (3-7d)</option>' +
+          '<option value="critical"' + (state.filters.age === "critical" ? " selected" : "") + '>Critical (>7d)</option>' +
+        '</select></div>' +
+        '<div class="field"><label>Search</label><input id="fSearch" type="text" placeholder="Reference, form, name..." value="' + E(state.filters.search) + '"></div>' +
+      '</div>' +
+      '<div class="row">' +
+        '<button id="clearFiltersBtn" class="secondary small">Clear filters</button>' +
+        '<label class="toggle-row"><input id="toggleClosed" type="checkbox"' + (state.showClosed ? " checked" : "") + '> Show closed pends (Resolved / Cancelled)</label>' +
+        '<span class="hint" style="margin-left:auto">Showing ' + filtered.length + ' of ' + inMyScope.length + ' total</span>' +
+      '</div>' +
+      '</div>' +
+
+      // Table
+      '<div class="panel">' +
+      (filtered.length
+        ? '<table><thead><tr>' +
+          '<th>Reference</th><th>Form</th><th>Submitter</th><th>Category / Sub</th>' +
+          '<th>Priority</th><th>Lifecycle</th><th>Assignee</th>' +
+          '<th>Age</th><th>Due</th><th></th>' +
+          '</tr></thead><tbody>' +
+          filtered.sort(function (a, b) {
+            // closed items last
+            if (isClosed(a) !== isClosed(b)) return isClosed(a) ? 1 : -1;
+            // then critical age first, then oldest first
+            var ac = ageBucketKey(a), bc = ageBucketKey(b);
+            var order = { critical: 0, ageing: 1, normal: 2, fresh: 3, closed: 4 };
+            if (order[ac] !== order[bc]) return order[ac] - order[bc];
+            return (a.pended_at || "").localeCompare(b.pended_at || "");
+          }).map(function (p) {
+            var closed = isClosed(p);
+            return '<tr' + (closed ? ' class="closed-row"' : '') + '>' +
+              '<td><code style="font-size:11px">' + E(p.submission_id) + '</code></td>' +
+              '<td><b>' + E(p.form_name) + '</b></td>' +
+              '<td>' + E(p.submitted_by_name) + '<br><small style="color:#64748b">' + E(p.team_id || "—") + '</small></td>' +
+              '<td>' + E(p.category) + (p.sub_category ? '<br><small style="color:#64748b">' + E(p.sub_category) + '</small>' : '') + '</td>' +
+              '<td><span class="pill priority-' + p.priority.toLowerCase() + '">' + E(p.priority) + '</span></td>' +
+              '<td><span class="pill ' + p.lifecycle_status.toLowerCase().replace(/ /g, "-") + '">' + E(p.lifecycle_status) + '</span></td>' +
+              '<td>' + E(p.assignee_name || "—") + '</td>' +
+              '<td><span class="pill age ' + (closed ? "closed-age" : ageBucketKey(p)) + '">' + E(daysOpen(p)) + '</span></td>' +
+              '<td>' + E(p.due_date || "—") + '</td>' +
+              '<td><button class="' + (closed ? "secondary" : "primary") + ' small" data-open="' + E(p.submission_id) + '">' +
+                (closed ? "View" : "Open") + '</button></td>' +
+              '</tr>';
+          }).join("") +
+          '</tbody></table>'
+        : '<div class="empty">No pends match your filters in this scope.' +
+          (!state.showClosed ? ' Try enabling <b>Show closed pends</b>.' : '') + '</div>') +
+      '</div>';
+
+    // Wire scope tabs
+    document.querySelectorAll("[data-scope]").forEach(function (b) {
+      b.onclick = function () {
+        if (b.disabled) return;
+        state.scope = b.dataset.scope;
+        renderMain();
+      };
+    });
+
+    // Wire filters
+    $("#fStatus").onchange   = function () { state.filters.status      = $("#fStatus").value;   renderMain(); };
+    $("#fCat").onchange      = function () { state.filters.category   = $("#fCat").value; state.filters.subCategory = ""; renderMain(); };
+    $("#fSub").onchange      = function () { state.filters.subCategory = $("#fSub").value;   renderMain(); };
+    $("#fPri").onchange      = function () { state.filters.priority   = $("#fPri").value;   renderMain(); };
+    $("#fAssignee").onchange = function () { state.filters.assignee   = $("#fAssignee").value; renderMain(); };
+    $("#fAge").onchange      = function () { state.filters.age        = $("#fAge").value;   renderMain(); };
+    $("#fSearch").oninput    = function () {
+      state.filters.search = $("#fSearch").value;
+      clearTimeout(window.__searchT);
+      window.__searchT = setTimeout(renderMain, 300);
+    };
+    $("#clearFiltersBtn").onclick = function () {
+      state.filters = { status: "", category: "", subCategory: "", priority: "", assignee: "", age: "", search: "" };
+      renderMain();
+    };
+    $("#toggleClosed").onchange = function () {
+      state.showClosed = $("#toggleClosed").checked;
+      renderMain();
+    };
+
+    // Wire row actions
+    document.querySelectorAll("[data-open]").forEach(function (b) {
+      b.onclick = function () {
+        var p = inMyScope.find(function (x) { return x.submission_id === b.dataset.open; });
+        if (p) openDetail(p);
+      };
+    });
+  }
+
+  async function openDetail(p) {
+    var usersList = await cUsers();
+    var closed = isClosed(p);
+
+    $("#app").innerHTML =
+      '<div class="panel">' +
+      '<div class="row spread">' +
+      '<div><h2>Pend detail &mdash; ' + E(p.form_name) + '</h2>' +
+      '<p class="hint"><code>' + E(p.submission_id) + '</code> &middot; Submitted by <b>' + E(p.submitted_by_name) + '</b>' +
+      (p.team_id ? ' (' + E(p.team_id) + ')' : '') +
+      ' &middot; Pended by <b>' + E(p.pended_by_name) + '</b> on ' + E((p.pended_at || "").slice(0, 16).replace("T", " ")) +
+      '</p></div>' +
+      '<button id="backToListBtn" class="secondary">&larr; Back to queue</button>' +
+      '</div>' +
+
+      '<div class="row" style="margin-top:4px;gap:6px">' +
+        '<span class="pill ' + p.lifecycle_status.toLowerCase().replace(/ /g, "-") + '">' + E(p.lifecycle_status) + '</span>' +
+        '<span class="pill priority-' + p.priority.toLowerCase() + '">Priority: ' + E(p.priority) + '</span>' +
+        '<span class="pill age ' + (closed ? "closed-age" : ageBucketKey(p)) + '">Age: ' + E(daysOpen(p)) + (closed ? ' (at closure)' : '') + '</span>' +
+        (p.due_date ? '<span class="pill" style="background:#f1f5f9;color:#475569">Due: ' + E(p.due_date) + '</span>' : '') +
+      '</div>' +
+
+      '<div class="detail-grid" style="margin-top:16px">' +
+        '<div class="muted">Category</div><div>' + E(p.category || "—") + '</div>' +
+        '<div class="muted">Sub-category</div><div>' + E(p.sub_category || "—") + '</div>' +
+        '<div class="muted">Assignee</div><div>' + E(p.assignee_name || "—") + '</div>' +
+        '<div class="muted">Original reason</div><div>' + E(p.reason || "—") + '</div>' +
+        '<div class="muted">Submission status</div><div>' + E(p.submission_status) + '</div>' +
+      '</div>' +
+
+      '<h3 style="margin-top:20px;font-size:14px">Submitted data</h3>' +
+      '<div class="detail-grid">' +
+        Object.entries(p._raw.data || {}).map(function (kv) {
+          return '<div class="muted">' + E(kv[0]) + '</div>' +
+                 '<div>' + E(kv[1] === true ? "Yes" : kv[1] === false ? "No" : kv[1]) + '</div>';
+        }).join("") +
+      '</div>' +
+
+      '<h3 style="margin-top:20px;font-size:14px">Lifecycle updates</h3>' +
+      (p.updates && p.updates.length
+        ? p.updates.slice().reverse().map(function (u) {
+            var when = (u.at || "").slice(0, 16).replace("T", " ");
+            var transition = u.from_status
+              ? u.from_status + ' &rarr; ' + u.to_status
+              : 'Pend created &rarr; ' + u.to_status;
+            return '<div class="update-item">' +
+              '<div class="transition">' + E(transition) + (u.action === "reassign" ? " (reassigned)" : u.action === "escalate" ? " (escalated)" : "") + '</div>' +
+              '<div>' + E(u.note || "") + '</div>' +
+              '<div class="meta">' + E(when) + ' by ' + E(u.by_name || u.by) + '</div>' +
+              '</div>';
+          }).join("")
+        : '<p class="hint">No updates yet. Pend was just created.</p>') +
+
+      // Action box — read-only for closed pends
+      (closed
+        ? '<div class="decision-box closed">' +
+          '<h3>&#10003; This pend is closed</h3>' +
+          '<p class="hint" style="margin:0">Status: <b>' + E(p.lifecycle_status) + '</b>. The full history is preserved above for audit purposes.</p>' +
+          (p.lifecycle_status === "Resolved" && p._raw.pend_resolution_note
+            ? '<p class="hint" style="margin-top:8px"><b>Resolution note:</b> ' + E(p._raw.pend_resolution_note) + '</p>'
+            : '') +
+          (p.lifecycle_status === "Resolved"
+            ? '<div class="row" style="margin-top:12px"><button id="reopenBtn" class="warn small">Reopen pend</button>' +
+              '<span class="hint">Only use if you need to continue working this pend.</span></div>'
+            : '') +
+          '</div>'
+        :
+        '<div class="decision-box">' +
+        '<h3>Update this pend</h3>' +
+        '<div class="action-tabs" id="actionTabs">' +
+          '<button data-action="status" class="active">Change status</button>' +
+          (isSupervisor() ? '<button data-action="reassign">Reassign</button>' : '') +
+          '<button data-action="escalate">Escalate</button>' +
+        '</div>' +
+        '<div id="actionForm"></div>' +
+        '</div>') +
+
+      '</div>';
+
+    $("#backToListBtn").onclick = renderMain;
+
+    if (!closed) {
+      document.querySelectorAll("#actionTabs button").forEach(function (b) {
+        b.onclick = function () {
+          document.querySelectorAll("#actionTabs button").forEach(function (x) { x.classList.remove("active"); });
+          b.classList.add("active");
+          renderActionForm(p, b.dataset.action, usersList);
+        };
+      });
+      renderActionForm(p, "status", usersList);
+    } else if (p.lifecycle_status === "Resolved") {
+      // Reopen button for resolved pends
+      var reopen = document.getElementById("reopenBtn");
+      if (reopen) {
+        reopen.onclick = function () { reopenPend(p); };
+      }
+    }
+  }
+
+  function renderActionForm(p, action, usersList) {
+    if (action === "status") {
+      var options = ["In Progress", "Awaiting Customer", "Resolved", "Cancelled"];
+      $("#actionForm").innerHTML =
+        '<div class="grid2">' +
+          '<div class="field"><label>Current status</label>' +
+            '<input type="text" value="' + E(p.lifecycle_status) + '" readonly style="background:#f1f5f9"></div>' +
+          '<div class="field"><label>New status <span class="req">*</span></label>' +
+            '<select id="newStatus"><option value="">— Select —</option>' +
+            options.filter(function (o) { return o !== p.lifecycle_status; }).map(function (o) { return '<option>' + o + '</option>'; }).join("") +
+            '</select></div>' +
+        '</div>' +
+        '<div class="field"><label>Update note <span class="req">*</span></label>' +
+          '<textarea id="updNote" placeholder="Describe what changed and why"></textarea></div>' +
+        '<div class="row">' +
+          '<button id="confirmBtn" class="primary">Save update</button>' +
+        '</div>' +
+        '<p class="hint" id="resolveHint" style="display:none">Resolving this pend will route the original submission back to the supervisor review queue.</p>';
+
+      $("#newStatus").addEventListener("change", function () {
+        $("#resolveHint").style.display = $("#newStatus").value === "Resolved" ? "block" : "none";
+      });
+
+      $("#confirmBtn").onclick = function () { saveStatusUpdate(p); };
+    }
+
+    if (action === "reassign") {
+      $("#actionForm").innerHTML =
+        '<div class="grid2">' +
+          '<div class="field"><label>Current assignee</label>' +
+            '<input type="text" value="' + E(p.assignee_name || "—") + '" readonly style="background:#f1f5f9"></div>' +
+          '<div class="field"><label>New assignee <span class="req">*</span></label>' +
+            '<select id="newAssignee"><option value="">— Select —</option>' +
+            usersList.filter(function (u) { return u.is_active !== false; }).map(function (u) {
+              return '<option value="' + E(u.user_id) + '" data-name="' + E(u.full_name) + '"' +
+                (u.user_id === p.assignee ? " disabled" : "") + '>' +
+                E(u.full_name) + ' (' + E(u.role) + (u.team_id ? ', ' + E(u.team_id) : '') + ')</option>';
+            }).join("") +
+            '</select></div>' +
+        '</div>' +
+        '<div class="field"><label>Reason for reassignment <span class="req">*</span></label>' +
+          '<textarea id="updNote" placeholder="Why is this being reassigned?"></textarea></div>' +
+        '<div class="row">' +
+          '<button id="confirmBtn" class="primary">Reassign</button>' +
+        '</div>';
+
+      $("#confirmBtn").onclick = function () { saveReassign(p); };
+    }
+
+    if (action === "escalate") {
+      $("#actionForm").innerHTML =
+        '<div class="grid2">' +
+          '<div class="field"><label>New priority</label>' +
+            '<select id="newPriority">' +
+              ["Low","Medium","High","Critical"].map(function (pr) {
+                return '<option' + (pr === "Critical" ? " selected" : "") + '>' + pr + '</option>';
+              }).join("") +
+            '</select></div>' +
+          '<div class="field"><label>Mark as</label>' +
+            '<select id="escStatus">' +
+              '<option>Escalated</option>' +
+              '<option>In Progress</option>' +
+            '</select></div>' +
+        '</div>' +
+        '<div class="field"><label>Escalation reason <span class="req">*</span></label>' +
+          '<textarea id="updNote" placeholder="Why is this being escalated?"></textarea></div>' +
+        '<div class="row">' +
+          '<button id="confirmBtn" class="warn">Escalate</button>' +
+        '</div>';
+
+      $("#confirmBtn").onclick = function () { saveEscalate(p); };
+    }
+  }
+
+  // ============ ACTIONS ============
+
+  async function saveStatusUpdate(p) {
+    var btn = $("#confirmBtn");
+    if (btn.dataset.busy === "1") return;
+
+    var newStatus = $("#newStatus").value;
+    var note = $("#updNote").value.trim();
+    if (!newStatus) return toast("Select a new status.", "error");
+    if (!note) return toast("Update note is required.", "error");
+
+    btn.dataset.busy = "1";
+    btn.disabled = true;
+    btn.textContent = "Saving...";
+
+    try {
+      var now = new Date().toISOString();
+      var newUpdate = {
+        at: now,
+        by: actor.user_id,
+        by_name: actor.full_name,
+        from_status: p.lifecycle_status,
+        to_status: newStatus,
+        note: note,
+        action: "status_change"
+      };
+
+      var raw = p._raw;
+      var next = Object.assign({}, raw, {
+        version: Number(raw.version) + 1,
+        pend_lifecycle_status: newStatus,
+        pend_updates: (raw.pend_updates || []).concat([newUpdate])
+      });
+
+      if (newStatus === "Resolved") {
+        next.status = "responded";
+        next.responded_at = now;
+        next.pend_resolution_note = note;
+        next.history = (raw.history || []).concat([{
+          state: "responded",
+          actor: actor.user_id,
+          actor_name: actor.full_name,
+          at: now,
+          action: "pend_resolved",
+          reason: note
+        }]);
+      } else if (newStatus === "Cancelled") {
+        // Keep submission status as pended but mark cancelled in lifecycle
+        // (admin review path still exists via history)
+      } else {
+        // In Progress / Awaiting Customer — submission stays 'pended'
+        next.status = "pended";
+      }
+
+      await OPEX.saveSubmission(store, next);
+      OPEX.audit(store, "pend.status_change", raw.submission_id, {
+        from: p.lifecycle_status, to: newStatus
+      }).catch(function () {});
+
+      invalidate("submissions");
+      toast("Pend updated to " + newStatus + (newStatus === "Resolved" ? ". Submission returned to review." : ""), "ok");
+      setTimeout(renderMain, 400);
+    } catch (e) {
+      console.error(e);
+      toast("Save failed: " + e.message, "error");
+      btn.disabled = false;
+      btn.dataset.busy = "0";
+      btn.textContent = "Save update";
+    }
+  }
+
+  async function saveReassign(p) {
+    var btn = $("#confirmBtn");
+    if (btn.dataset.busy === "1") return;
+
+    var newAssigneeId = $("#newAssignee").value;
+    var newAssigneeName = $("#newAssignee").selectedOptions[0] ? $("#newAssignee").selectedOptions[0].dataset.name : "";
+    var note = $("#updNote").value.trim();
+    if (!newAssigneeId) return toast("Select a new assignee.", "error");
+    if (!note) return toast("Reason is required.", "error");
+
+    btn.dataset.busy = "1";
+    btn.disabled = true;
+    btn.textContent = "Reassigning...";
+
+    try {
+      var now = new Date().toISOString();
+      var raw = p._raw;
+      var next = Object.assign({}, raw, {
+        version: Number(raw.version) + 1,
+        pend_assignee: newAssigneeId,
+        pend_assignee_name: newAssigneeName,
+        pend_updates: (raw.pend_updates || []).concat([{
+          at: now,
+          by: actor.user_id,
+          by_name: actor.full_name,
+          from_status: p.lifecycle_status,
+          to_status: p.lifecycle_status,
+          note: "Reassigned from " + (p.assignee_name || "—") + " to " + newAssigneeName + ". " + note,
+          action: "reassign"
+        }])
+      });
+
+      await OPEX.saveSubmission(store, next);
+      OPEX.audit(store, "pend.reassign", raw.submission_id, {
+        from: p.assignee, to: newAssigneeId
+      }).catch(function () {});
+
+      invalidate("submissions");
+      toast("Reassigned to " + newAssigneeName, "ok");
+      setTimeout(renderMain, 400);
+    } catch (e) {
+      console.error(e);
+      toast("Reassign failed: " + e.message, "error");
+      btn.disabled = false;
+      btn.dataset.busy = "0";
+      btn.textContent = "Reassign";
+    }
+  }
+
+  async function saveEscalate(p) {
+    var btn = $("#confirmBtn");
+    if (btn.dataset.busy === "1") return;
+
+    var newPriority = $("#newPriority").value;
+    var escStatus = $("#escStatus").value;
+    var note = $("#updNote").value.trim();
+    if (!note) return toast("Escalation reason is required.", "error");
+
+    btn.dataset.busy = "1";
+    btn.disabled = true;
+    btn.textContent = "Escalating...";
+
+    try {
+      var now = new Date().toISOString();
+      var raw = p._raw;
+      var next = Object.assign({}, raw, {
+        version: Number(raw.version) + 1,
+        pend_priority: newPriority,
+        pend_lifecycle_status: escStatus,
+        pend_updates: (raw.pend_updates || []).concat([{
+          at: now,
+          by: actor.user_id,
+          by_name: actor.full_name,
+          from_status: p.lifecycle_status,
+          to_status: escStatus,
+          note: "Escalated. Priority -> " + newPriority + ". " + note,
+          action: "escalate"
+        }])
+      });
+
+      await OPEX.saveSubmission(store, next);
+      OPEX.audit(store, "pend.escalate", raw.submission_id, {
+        priority: newPriority, status: escStatus
+      }).catch(function () {});
+
+      invalidate("submissions");
+      toast("Escalated. Priority -> " + newPriority, "ok");
+      setTimeout(renderMain, 400);
+    } catch (e) {
+      console.error(e);
+      toast("Escalation failed: " + e.message, "error");
+      btn.disabled = false;
+      btn.dataset.busy = "0";
+      btn.textContent = "Escalate";
+    }
+  }
+
+  async function reopenPend(p) {
+    var reason = prompt("Why are you reopening this pend? (required)");
+    if (!reason || !reason.trim()) return;
+
+    try {
+      var now = new Date().toISOString();
+      var raw = p._raw;
+      var next = Object.assign({}, raw, {
+        version: Number(raw.version) + 1,
+        status: "pended",
+        pend_lifecycle_status: "Open",
+        pend_updates: (raw.pend_updates || []).concat([{
+          at: now,
+          by: actor.user_id,
+          by_name: actor.full_name,
+          from_status: p.lifecycle_status,
+          to_status: "Open",
+          note: "Pend reopened. " + reason.trim(),
+          action: "reopen"
+        }])
+      });
+
+      await OPEX.saveSubmission(store, next);
+      OPEX.audit(store, "pend.reopen", raw.submission_id, { reason: reason.trim() }).catch(function () {});
+
+      invalidate("submissions");
+      toast("Pend reopened.", "ok");
+      setTimeout(renderMain, 400);
+    } catch (e) {
+      console.error(e);
+      toast("Reopen failed: " + e.message, "error");
+    }
+  }
+
+})();
+</script>
+
+</body>
+</html>

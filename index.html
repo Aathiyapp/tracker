@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OPEX Control</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="portal">
+
+<header class="portal-head">
+  <a class="brand-link" href="index.html">OPEX <span>CONTROL</span></a>
+  <nav>
+    <a href="submit.html">Form Workspace</a>
+    <a href="review.html">Supervisor Review</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="processing.html">Processing &amp; Pending</a>
+  </nav>
+</header>
+
+<main class="portal-main">
+
+  <section class="hero">
+    <span class="eyebrow">OPERATIONAL EXCELLENCE PLATFORM</span>
+    <h1>One operational system.<br>Clear ownership. Measurable outcomes.</h1>
+    <p class="muted">Build structured forms, route work to the right teams, track every status and use transparent operational data to improve performance.</p>
+  </section>
+
+  <div class="launch-grid">
+    <a class="launch-card" href="submit.html">
+      <span>01 &middot; EXECUTE</span>
+      <h2>Form Workspace</h2>
+      <p>Find published forms assigned to you, complete dependent fields and submit records.</p>
+      <b>Open form library &rarr;</b>
+    </a>
+    <a class="launch-card" href="review.html">
+      <span>02 &middot; CONTROL</span>
+      <h2>Supervisor Review</h2>
+      <p>Review submissions, approve, reject or pend with a reason and due date.</p>
+      <b>Open review queue &rarr;</b>
+    </a>
+    <a class="launch-card" href="dashboard.html">
+      <span>03 &middot; MEASURE</span>
+      <h2>Operations Dashboard</h2>
+      <p>Monitor submission volumes, workflow status and current queue ageing.</p>
+      <b>Open dashboard &rarr;</b>
+    </a>
+    <a class="launch-card" href="processing.html">
+      <span>04 &middot; EXECUTE</span>
+      <h2>Processing &amp; Pending</h2>
+      <p>Task-level tracking with TAT, AHT, query ownership and dependency management.</p>
+      <b>Open task tracker &rarr;</b>
+    </a>
+  </div>
+
+  <section class="notice">
+    Launch this application via <b>OPEX.hta</b> for automatic Windows single sign-on. Connect the same shared folder on each workstation. Administrators use a separate entry point.
+  </section>
+
+</main>
+
+<footer class="portal-foot">OPEX &middot; Static HTML &middot; Vanilla JavaScript &middot; JSON / NDJSON</footer>
+
+</div>
+
+<div id="toast" hidden></div>
+
+<script src="js/opex-session.js"></script>
+<script src="js/opex-common.js"></script>
+</body>
+</html>

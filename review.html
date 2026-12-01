@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supervisor Review · OPEX</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f3f6fa;
+    color: #172235;
+    font-size: 14px;
+  }
+  .portal-head {
+    background: #142238; color: #fff; padding: 12px 22px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .portal-head .brand-link {
+    color: #fff; text-decoration: none; font-weight: 700;
+    letter-spacing: 1px; font-size: 18px;
+  }
+  .portal-head .brand-link span { color: #60a5fa; font-weight: 300; }
+  .portal-head nav { display: flex; gap: 14px; }
+  .portal-head nav a {
+    color: #d2deed; text-decoration: none; font-size: 13px; font-weight: 600;
+  }
+  .portal-head nav a:hover { color: #fff; }
+  .portal-head nav a.active { color: #60a5fa; }
+
+  main { max-width: 1400px; margin: 24px auto; padding: 0 20px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: #64748b; margin-bottom: 20px; font-size: 13px; }
+
+  .panel {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 20px; box-shadow: 0 5px 20px #1422380a; margin-bottom: 16px;
+  }
+  .panel h2 { font-size: 16px; margin: 0 0 12px; }
+  .panel .hint { color: #64748b; font-size: 12px; margin: 0 0 12px; }
+
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .row.spread { justify-content: space-between; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px; margin-bottom: 16px;
+  }
+  .kpi {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 14px 16px; box-shadow: 0 5px 20px #1422380a;
+  }
+  .kpi label { font-size: 11px; color: #64748b; display: block; margin-bottom: 4px; }
+  .kpi b { font-size: 24px; display: block; }
+
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block; font-size: 11px; font-weight: 700;
+    color: #5b687c; margin-bottom: 4px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .field .req { color: #dc2626; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 9px 11px; border: 1px solid #d5deea;
+    border-radius: 7px; font-size: 13px; font-family: inherit;
+    background: #fff; color: #172235;
+  }
+  .field textarea { min-height: 80px; resize: vertical; }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+  }
+  .field.has-error input, .field.has-error select, .field.has-error textarea {
+    border-color: #dc2626; background: #fef2f2;
+  }
+  .field .err-msg { color: #dc2626; font-size: 11px; margin-top: 4px; font-weight: 600; }
+
+  button.primary { background: #2563eb; color: #fff; }
+  button.success { background: #16a34a; color: #fff; }
+  button.warn    { background: #f59e0b; color: #fff; }
+  button.danger  { background: #dc2626; color: #fff; }
+  button.secondary { background: #e2e8f0; color: #334155; }
+  button.primary, button.success, button.warn, button.danger, button.secondary {
+    border: 0; border-radius: 7px; padding: 10px 16px;
+    font-weight: 600; cursor: pointer; font-size: 13px;
+  }
+  button.small { padding: 5px 10px; font-size: 12px; }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+  button.primary:hover:not(:disabled)   { background: #1d4ed8; }
+  button.success:hover:not(:disabled)   { background: #15803d; }
+  button.warn:hover:not(:disabled)      { background: #d97706; }
+  button.danger:hover:not(:disabled)    { background: #b91c1c; }
+  button.secondary:hover:not(:disabled) { background: #cbd5e1; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+  th {
+    background: #f8fafc; font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.04em; color: #64748b; font-weight: 700;
+  }
+  tr:hover td { background: #f8fafc; }
+  .empty { padding: 30px; text-align: center; color: #64748b; font-size: 13px; }
+
+  .pill {
+    display: inline-block; border-radius: 99px; padding: 3px 9px;
+    font-size: 10px; font-weight: 700; white-space: nowrap;
+  }
+  .pill.submitted { background: #dbeafe; color: #1e40af; }
+  .pill.responded { background: #e0e7ff; color: #3730a3; }
+  .pill.approved  { background: #dcfce7; color: #166534; }
+  .pill.pended    { background: #fef3c7; color: #92400e; }
+  .pill.rejected  { background: #fee2e2; color: #991b1b; }
+  .pill.priority-low      { background: #e2e8f0; color: #475569; }
+  .pill.priority-medium   { background: #dbeafe; color: #1e40af; }
+  .pill.priority-high     { background: #fed7aa; color: #9a3412; }
+  .pill.priority-critical { background: #fecaca; color: #991b1b; }
+
+  .detail-grid {
+    display: grid; grid-template-columns: 180px 1fr; gap: 8px 16px; font-size: 13px;
+  }
+  .detail-grid .muted { color: #64748b; font-weight: 600; font-size: 11px; text-transform: uppercase; }
+
+  .history-item {
+    padding: 10px 14px; border-left: 3px solid #cbd5e1;
+    background: #f8fafc; margin-bottom: 6px; border-radius: 0 7px 7px 0;
+  }
+  .history-item .meta { font-size: 11px; color: #64748b; margin-top: 3px; }
+
+  .decision-box {
+    background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px;
+    padding: 16px; margin-top: 16px;
+  }
+  .decision-box h3 { margin: 0 0 10px; font-size: 14px; }
+  .decision-tabs {
+    display: flex; gap: 6px; margin-bottom: 12px;
+  }
+  .decision-tabs button {
+    background: #fff; border: 1px solid #cbd5e1; border-radius: 7px;
+    padding: 8px 14px; font-weight: 600; font-size: 12px; cursor: pointer;
+    color: #334155;
+  }
+  .decision-tabs button.active.approve { background: #16a34a; color: #fff; border-color: #16a34a; }
+  .decision-tabs button.active.pend    { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+  .decision-tabs button.active.reject  { background: #dc2626; color: #fff; border-color: #dc2626; }
+
+  .connect-panel { text-align: center; padding: 40px 20px; }
+  .connect-panel .icon { font-size: 48px; color: #2563eb; margin-bottom: 10px; }
+
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #172235; color: #fff; padding: 12px 20px;
+    border-radius: 8px; font-size: 13px; z-index: 9999;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+  #toast.error { background: #991b1b; }
+  #toast.ok    { background: #166534; }
+
+  @media (max-width: 800px) {
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+    .detail-grid { grid-template-columns: 1fr; }
+    .portal-head nav { order: 3; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="portal-head">
+  <a href="index.html" class="brand-link">OPEX <span>CONTROL</span></a>
+  <nav>
+    <a href="submit.html">Form Workspace</a>
+    <a href="review.html" class="active">Supervisor Review</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="processing.html">Processing &amp; Pending</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Supervisor review</h1>
+  <div class="sub">Review submissions, approve, reject or pend with a reason, category and due date.</div>
+
+  <div id="app"></div>
+</main>
+
+<div id="toast" hidden></div>
+
+<script src="js/opex-session.js"></script>
+<script src="js/opex-common.js"></script>
+
+<script>
+(async function () {
+  "use strict";
+
+  var $  = function (s) { return document.querySelector(s); };
+  var E  = OPEX.esc;
+
+  function toast(msg, kind) {
+    var t = $("#toast");
+    t.textContent = msg;
+    t.className = kind || "";
+    t.hidden = false;
+    clearTimeout(window.__toastT);
+    window.__toastT = setTimeout(function () { t.hidden = true; }, 3500);
+  }
+
+  window.__OPEX_INITED__ = true;
+
+  // Restore shared folder
+  var store = new OPEX.Store();
+  var connected = false;
+  try { connected = await store.restore(); }
+  catch (e) { console.warn("restore failed:", e); }
+  window.__OPEX_STORE__ = store;
+
+  if (!connected) { showConnectScreen(); return; }
+
+  // Match Windows user to profile
+  var us = await OPEX.users(store);
+  var windowsUser = (window.OPEXSession && window.OPEXSession.getWindowsUser()) || "";
+  var actor = null;
+
+  if (windowsUser) {
+    var lower = windowsUser.toLowerCase();
+    actor =
+      us.find(function (u) { return (u.windows_id || "").toLowerCase() === lower; }) ||
+      us.find(function (u) { return (u.employee_id || "").toLowerCase() === lower; }) ||
+      null;
+  }
+
+  if (!actor) {
+    document.body.innerHTML =
+      '<div style="font-family:Segoe UI,Arial;padding:60px 20px;text-align:center;background:#f3f6fa;color:#172235;min-height:100vh">' +
+      '<div style="max-width:500px;margin:0 auto;background:#fff;padding:36px;border-radius:12px;box-shadow:0 10px 40px #1422380f">' +
+      '<div style="font-size:48px;color:#dc2626">&#9888;</div>' +
+      '<h1 style="margin:10px 0 6px">Access denied</h1>' +
+      '<p style="color:#64748b">Windows user <b>' + E(windowsUser || "(none)") + '</b> is not registered.</p>' +
+      '<button onclick="OPEX.disconnect()" style="margin-top:14px;background:#7f1d1d;color:#fff;border:0;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer">Disconnect folder</button>' +
+      '</div></div>';
+    return;
+  }
+
+  if (actor.is_active === false) {
+    document.body.innerHTML =
+      '<div style="font-family:Segoe UI,Arial;padding:60px 20px;text-align:center;background:#f3f6fa;color:#172235;min-height:100vh">' +
+      '<div style="max-width:500px;margin:0 auto;background:#fff;padding:36px;border-radius:12px;box-shadow:0 10px 40px #1422380f">' +
+      '<h1 style="margin:10px 0 6px">Account inactive</h1></div></div>';
+    return;
+  }
+
+  // Role gate
+  if (!["supervisor", "admin", "builder"].includes(actor.role)) {
+    $("#app").innerHTML =
+      '<div class="panel"><h2>Review queue not available</h2>' +
+      '<p class="hint">Only supervisors (and admins) can access the review queue. Your role is <b>' + E(actor.role) + '</b>.</p>' +
+      '<a href="submit.html" class="primary" style="display:inline-block;margin-top:8px;text-decoration:none;padding:9px 14px;background:#2563eb;color:#fff;border-radius:7px;font-weight:600">Go to Form Workspace</a></div>';
+    renderSessionPill();
+    return;
+  }
+
+  window.OPEX_USER = actor;
+  renderSessionPill();
+
+  // ---------- Caches ----------
+  var cache = { submissions: null, dropdowns: null, forms: null };
+  async function cSubmissions() {
+    if (!cache.submissions) cache.submissions = await OPEX.latestRecords(store);
+    return cache.submissions;
+  }
+  async function cDropdowns() {
+    if (!cache.dropdowns) {
+      var x = await store.read("_system/dropdowns.json", { dropdowns: {} });
+      cache.dropdowns = x.dropdowns || {};
+    }
+    return cache.dropdowns;
+  }
+  async function cForms() {
+    if (!cache.forms) cache.forms = await OPEX.forms(store);
+    return cache.forms;
+  }
+  function invalidate(k) { cache[k] = null; }
+
+  // ---------- Ensure default pend categories exist ----------
+  await ensureDefaultPendCategories();
+
+  async function ensureDefaultPendCategories() {
+    var dd = await cDropdowns();
+    var needWrite = false;
+
+    if (!dd.pend_categories || !dd.pend_categories.length) {
+      dd.pend_categories = ["Documentation", "Eligibility", "Information", "Verification", "System", "Customer", "External"];
+      needWrite = true;
+    }
+    // Sub-category lists: one per category key
+    var subKeys = {
+      "pend_sub_documentation": ["Missing document", "Illegible scan", "Wrong format", "Expired document"],
+      "pend_sub_eligibility":   ["Age limit", "Policy lapsed", "Exclusion applies", "Pre-existing condition"],
+      "pend_sub_information":   ["Missing bank details", "Incomplete address", "Contact info wrong"],
+      "pend_sub_verification":  ["Signature mismatch", "ID mismatch", "Address proof pending"],
+      "pend_sub_system":        ["Duplicate submission", "System rejected", "Data entry error"],
+      "pend_sub_customer":      ["Awaiting customer response", "Customer disputed", "Customer unreachable"],
+      "pend_sub_external":      ["Vendor confirmation pending", "Regulator approval", "Third-party data"]
+    };
+    Object.keys(subKeys).forEach(function (k) {
+      if (!dd[k] || !dd[k].length) { dd[k] = subKeys[k]; needWrite = true; }
+    });
+
+    if (needWrite) {
+      await store.write("_system/dropdowns.json", { dropdowns: dd, modified_at: new Date().toISOString() });
+      invalidate("dropdowns");
+    }
+  }
+
+  // ---------- Scoping ----------
+  function canReview(submission) {
+    if (actor.role === "admin" || actor.role === "builder") return true;
+    if (!actor.team_id) return true; // no team scope => see all (admins without team)
+    return submission.team_id === actor.team_id;
+  }
+
+  // ---------- Initial ----------
+  await renderList();
+
+  // Non-intrusive refresh
+  setInterval(async function () {
+    if (document.querySelector(".decision-box")) return; // don't disturb an in-progress decision
+    try {
+      invalidate("submissions");
+      await renderList();
+    } catch (e) { console.warn("refresh failed:", e); }
+  }, 10000);
+
+  // ============ RENDER FUNCTIONS ============
+
+  function showConnectScreen() {
+    var windowsUser = (window.OPEXSession && window.OPEXSession.getWindowsUser()) || "";
+    $("#app").innerHTML =
+      '<div class="panel connect-panel">' +
+      '<div class="icon">&#128193;</div>' +
+      '<h2>Connect your shared OPEX folder</h2>' +
+      '<p>Select the same shared folder the OPEX administrator pointed you to.</p>' +
+      (windowsUser ? '<p style="color:#166534">Detected Windows user: <b>' + E(windowsUser) + '</b></p>' : '') +
+      '<button id="connectBtn" class="primary" style="padding:12px 24px;font-size:14px">Connect shared folder</button>' +
+      '</div>';
+    OPEX.bindConnectButton($("#connectBtn"));
+  }
+
+  function renderSessionPill() {
+    var existing = document.getElementById("opex-session-bar");
+    if (existing) existing.remove();
+
+    var bar = document.createElement("div");
+    bar.id = "opex-session-bar";
+    bar.style.cssText =
+      "position:fixed;top:10px;right:14px;z-index:99999;" +
+      "display:inline-flex;align-items:center;gap:8px;" +
+      "background:#20334d;color:#fff;padding:6px 10px;" +
+      "border-radius:999px;font-size:12px;border:1px solid #40516b;" +
+      "box-shadow:0 4px 14px rgba(0,0,0,.25);" +
+      "font-family:Segoe UI,Arial,sans-serif";
+    bar.innerHTML =
+      '<span><span style="color:#86efac">&#9679;</span> <b>' + E(actor.full_name) + '</b>' +
+      ' <span style="color:#a7b8d1">' + E(actor.role.toUpperCase()) +
+      (actor.team_id ? " &middot; " + E(actor.team_id) : "") + '</span>' +
+      (windowsUser ? ' <span style="color:#a7b8d1;font-size:10px">(' + E(windowsUser) + ')</span>' : '') +
+      '</span>' +
+      '<button id="opex-disconnect" type="button" style="background:#7f1d1d;color:#fff;border:0;' +
+      'border-radius:6px;padding:6px 10px;font-weight:600;cursor:pointer;font-size:11px">Disconnect folder</button>';
+    document.body.appendChild(bar);
+    document.getElementById("opex-disconnect").addEventListener("click", function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (!window.confirm("Disconnect the shared OPEX folder and clear your session?")) return;
+      OPEX.disconnect();
+    });
+  }
+
+  async function renderList() {
+    var subs = (await cSubmissions()).filter(canReview);
+    var queue = subs.filter(function (r) { return r.status === "submitted" || r.status === "responded"; })
+                    .sort(function (a, b) { return (a.submitted_at || "").localeCompare(b.submitted_at || ""); });
+    var pended   = subs.filter(function (r) { return r.status === "pended"; }).length;
+    var approved = subs.filter(function (r) { return r.status === "approved"; }).length;
+    var rejected = subs.filter(function (r) { return r.status === "rejected"; }).length;
+
+    $("#app").innerHTML =
+      '<div class="kpis">' +
+      '<div class="kpi"><label>Awaiting review</label><b>' + queue.length + '</b></div>' +
+      '<div class="kpi"><label>Pended</label><b>' + pended + '</b></div>' +
+      '<div class="kpi"><label>Approved</label><b>' + approved + '</b></div>' +
+      '<div class="kpi"><label>Rejected</label><b>' + rejected + '</b></div>' +
+      '</div>' +
+
+      '<div class="panel">' +
+      '<div class="row spread"><h2>Review queue (' + queue.length + ')</h2>' +
+      '<span class="hint">' +
+        (actor.role === "admin" || actor.role === "builder"
+          ? "Admin view: all teams"
+          : (actor.team_id ? "Team: " + E(actor.team_id) : "No team scope - all submissions"))
+      + '</span></div>' +
+      (queue.length
+        ? '<table><thead><tr>' +
+          '<th>Reference</th><th>Form</th><th>Submitter</th><th>Team</th><th>Submitted</th><th>Status</th><th>Version</th><th></th>' +
+          '</tr></thead><tbody>' +
+          queue.map(function (r) {
+            return '<tr>' +
+              '<td><code style="font-size:11px">' + E(r.submission_id) + '</code></td>' +
+              '<td><b>' + E(r.form_name) + '</b></td>' +
+              '<td>' + E(r.submitted_by_name) + '</td>' +
+              '<td>' + E(r.team_id || "—") + '</td>' +
+              '<td>' + E((r.submitted_at || "").slice(0, 16).replace("T", " ")) + '</td>' +
+              '<td><span class="pill ' + E(r.status) + '">' + E(r.status) + '</span></td>' +
+              '<td>v' + E(r.version) + '</td>' +
+              '<td><button class="primary small" data-review="' + E(r.submission_id) + '">Review</button></td>' +
+              '</tr>';
+          }).join("") + '</tbody></table>'
+        : '<div class="empty">Nothing awaiting your review right now.</div>') +
+      '</div>';
+
+    document.querySelectorAll("[data-review]").forEach(function (b) {
+      b.onclick = function () {
+        var item = subs.find(function (x) { return x.submission_id === b.dataset.review; });
+        if (item) openReview(item);
+      };
+    });
+  }
+
+  async function openReview(item) {
+    var dd = await cDropdowns();
+    var pendCategories = dd.pend_categories || [];
+
+    $("#app").innerHTML =
+      '<div class="panel">' +
+      '<div class="row spread">' +
+      '<div><h2>' + E(item.form_name) + '</h2>' +
+      '<p class="hint"><code>' + E(item.submission_id) + '</code> &middot; Submitted by <b>' + E(item.submitted_by_name) +
+        '</b>' + (item.team_id ? ' (' + E(item.team_id) + ')' : '') +
+        ' on ' + E((item.submitted_at || "").slice(0, 16).replace("T", " ")) +
+        ' &middot; version ' + E(item.version) +
+      '</p></div>' +
+      '<button id="backToListBtn" class="secondary">&larr; Back to queue</button>' +
+      '</div>' +
+      '<div style="margin-top:4px"><span class="pill ' + E(item.status) + '">' + E(item.status) + '</span></div>' +
+
+      '<h3 style="margin-top:20px;font-size:14px">Submitted data</h3>' +
+      '<div class="detail-grid">' +
+        Object.entries(item.data || {}).map(function (kv) {
+          return '<div class="muted">' + E(kv[0]) + '</div>' +
+                 '<div>' + E(kv[1] === true ? "Yes" : kv[1] === false ? "No" : kv[1]) + '</div>';
+        }).join("") +
+      '</div>' +
+
+      '<h3 style="margin-top:20px;font-size:14px">Workflow history</h3>' +
+      (item.history && item.history.length
+        ? item.history.map(function (h) {
+            var when = (h.at || "").slice(0, 16).replace("T", " ");
+            return '<div class="history-item">' +
+              '<span class="pill ' + E(h.state) + '">' + E(h.state) + '</span> ' +
+              '<b>' + E(h.action || "") + '</b>' +
+              (h.reason ? ' &mdash; ' + E(h.reason) : '') +
+              '<div class="meta">' + E(when) + ' by ' + E(h.actor) + '</div>' +
+              '</div>';
+          }).join("")
+        : '<p class="hint">No history yet.</p>') +
+
+      '<div class="decision-box">' +
+      '<h3>Decision</h3>' +
+      '<div class="decision-tabs">' +
+      '<button data-decision="approved" class="decision-btn approve">Approve</button>' +
+      '<button data-decision="pended"   class="decision-btn pend">Pend for correction</button>' +
+      '<button data-decision="rejected" class="decision-btn reject">Reject</button>' +
+      '</div>' +
+      '<div id="decisionForm"></div>' +
+      '</div>' +
+      '</div>';
+
+    $("#backToListBtn").onclick = renderList;
+
+    document.querySelectorAll(".decision-btn").forEach(function (b) {
+      b.onclick = function () {
+        document.querySelectorAll(".decision-btn").forEach(function (x) {
+          x.classList.remove("active", "approve", "pend", "reject");
+        });
+        var kind = b.dataset.decision;
+        b.classList.add("active", kind === "approved" ? "approve" : kind === "pended" ? "pend" : "reject");
+        renderDecisionForm(item, kind, pendCategories, dd);
+      };
+    });
+  }
+
+  function renderDecisionForm(item, decision, pendCategories, dd) {
+    var isApprove = decision === "approved";
+    var isPend    = decision === "pended";
+    var isReject  = decision === "rejected";
+
+    $("#decisionForm").innerHTML =
+      (isApprove
+        ? '<p class="hint">Approving will mark this submission as final and complete.</p>'
+        : '') +
+
+      (isPend ?
+        '<div class="grid2">' +
+          '<div class="field"><label>Pend category <span class="req">*</span></label>' +
+            '<select id="pendCat"><option value="">— Select —</option>' +
+            pendCategories.map(function (c) { return '<option>' + E(c) + '</option>'; }).join("") +
+            '</select></div>' +
+          '<div class="field"><label>Sub-category</label>' +
+            '<select id="pendSub"><option value="">— pick a category first —</option></select>' +
+          '</div>' +
+          '<div class="field"><label>Priority</label>' +
+            '<select id="pendPriority">' +
+              '<option>Low</option><option selected>Medium</option><option>High</option><option>Critical</option>' +
+            '</select></div>' +
+          '<div class="field"><label>Due date <span class="req">*</span></label>' +
+            '<input id="pendDue" type="date"></div>' +
+        '</div>' +
+        '<div class="field"><label>Reason <span class="req">*</span></label>' +
+          '<textarea id="reviewReason" placeholder="Explain what needs correction"></textarea></div>'
+        : '') +
+
+      (isReject ?
+        '<div class="field"><label>Rejection reason <span class="req">*</span></label>' +
+          '<textarea id="reviewReason" placeholder="Explain why this submission is being rejected"></textarea></div>'
+        : '') +
+
+      (isApprove ?
+        '<div class="field"><label>Comments (optional)</label>' +
+          '<textarea id="reviewReason" placeholder="Optional comments"></textarea></div>'
+        : '') +
+
+      '<div class="row">' +
+        '<button id="confirmDecisionBtn" class="' +
+          (isApprove ? "success" : isPend ? "warn" : "danger") + '">' +
+          (isApprove ? "Confirm approval" : isPend ? "Confirm pend" : "Confirm rejection") +
+        '</button>' +
+      '</div>';
+
+    // Wire cascading sub-category for pend
+    if (isPend) {
+      $("#pendCat").addEventListener("change", function () {
+        var cat = $("#pendCat").value.toLowerCase();
+        var subKey = "pend_sub_" + cat;
+        var subs = (dd[subKey] || []);
+        $("#pendSub").innerHTML = subs.length
+          ? '<option value="">— Select —</option>' + subs.map(function (s) { return '<option>' + E(s) + '</option>'; }).join("")
+          : '<option value="">(no sub-categories configured)</option>';
+      });
+      // Default due = +2 days
+      var defaultDue = new Date();
+      defaultDue.setDate(defaultDue.getDate() + 2);
+      $("#pendDue").value = defaultDue.toISOString().slice(0, 10);
+    }
+
+    $("#confirmDecisionBtn").onclick = function () {
+      submitDecision(item, decision);
+    };
+  }
+
+  async function submitDecision(item, decision) {
+    var btn = $("#confirmDecisionBtn");
+    if (btn.dataset.busy === "1") return;
+
+    var reason = ($("#reviewReason") ? $("#reviewReason").value.trim() : "");
+    var errors = [];
+
+    if (decision !== "approved" && !reason) errors.push("Reason is required for Pend / Reject.");
+
+    var pendCat = "", pendSub = "", pendPriority = "Medium", pendDue = "";
+    if (decision === "pended") {
+      pendCat      = $("#pendCat").value;
+      pendSub      = $("#pendSub").value;
+      pendPriority = $("#pendPriority").value;
+      pendDue      = $("#pendDue").value;
+      if (!pendCat) errors.push("Pend category is required.");
+      if (!pendDue) errors.push("Due date is required.");
+    }
+
+    if (errors.length) { toast(errors[0], "error"); return; }
+
+    btn.dataset.busy = "1";
+    btn.disabled = true;
+    btn.textContent = "Saving...";
+
+    try {
+      var now = new Date().toISOString();
+      var next = Object.assign({}, item, {
+        version: Number(item.version) + 1,
+        status: decision,
+        reviewed_by: actor.user_id,
+        reviewed_by_name: actor.full_name,
+        reviewed_at: now,
+        review_reason: reason
+      });
+
+      if (decision === "pended") {
+        next.pend_category     = pendCat;
+        next.pend_sub_category = pendSub;
+        next.pend_priority     = pendPriority;
+        next.pend_due_date     = pendDue;
+        next.pended_by         = actor.user_id;
+        next.pended_by_name    = actor.full_name;
+      }
+
+      next.history = (item.history || []).concat([{
+        state: decision,
+        actor: actor.user_id,
+        actor_name: actor.full_name,
+        at: now,
+        action: decision,
+        reason: reason,
+        pend_category:     pendCat || undefined,
+        pend_sub_category: pendSub || undefined,
+        pend_due_date:     pendDue || undefined
+      }]);
+
+      await OPEX.saveSubmission(store, next);
+
+      OPEX.audit(store, "submission." + decision, item.submission_id, {
+        version: next.version,
+        reason: reason,
+        pend_category: pendCat || "",
+        pend_due_date: pendDue || ""
+      }).catch(function (e) { console.warn("audit failed:", e); });
+
+      invalidate("submissions");
+      toast("Decision saved: " + decision, "ok");
+      setTimeout(renderList, 400);
+    } catch (e) {
+      console.error(e);
+      toast("Save failed: " + e.message, "error");
+      btn.disabled = false;
+      btn.dataset.busy = "0";
+      btn.textContent = decision === "approved" ? "Confirm approval" : decision === "pended" ? "Confirm pend" : "Confirm rejection";
+    }
+  }
+
+})();
+</script>
+
+</body>
+</html>

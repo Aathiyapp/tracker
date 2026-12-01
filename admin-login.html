@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Login · OPEX</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #0f1b2d 0%, #1e3a5f 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .login-card {
+    background: #fff;
+    color: #172235;
+    width: 100%;
+    max-width: 400px;
+    border-radius: 14px;
+    padding: 36px 32px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .brand {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .brand h1 {
+    margin: 0 0 4px;
+    font-size: 24px;
+    letter-spacing: 1px;
+  }
+  .brand h1 span { color: #2563eb; font-weight: 300; }
+  .brand .tag {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 99px;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #5b687c;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .field input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d5deea;
+    border-radius: 7px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .field input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+  }
+  button.primary {
+    width: 100%;
+    background: #2563eb;
+    color: #fff;
+    border: 0;
+    border-radius: 8px;
+    padding: 11px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  button.primary:disabled { background: #94a3b8; cursor: not-allowed; }
+  button.primary:hover:not(:disabled) { background: #1d4ed8; }
+  .msg {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    display: none;
+  }
+  .msg.error { background: #fee2e2; color: #991b1b; display: block; }
+  .msg.ok    { background: #dcfce7; color: #166534; display: block; }
+  .msg.warn  { background: #fef3c7; color: #92400e; display: block; }
+  .hint {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 11px;
+    color: #64748b;
+  }
+  .hint a { color: #2563eb; }
+  .connect-note {
+    background: #f1f5f9;
+    padding: 10px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    color: #475569;
+    margin-bottom: 14px;
+  }
+  button.secondary {
+    width: 100%;
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  button.secondary:hover { background: #e2e8f0; }
+</style>
+</head>
+<body>
+
+<div class="login-card">
+  <div class="brand">
+    <h1>OPEX <span>CONTROL</span></h1>
+    <div class="tag">ADMINISTRATOR PORTAL</div>
+  </div>
+
+  <div id="connectBlock" class="connect-note" style="display:none">
+    This administrator session needs access to the shared OPEX folder. Click below to connect.
+    <button id="connectBtn" class="secondary">Connect shared folder</button>
+  </div>
+
+  <div id="loginBlock">
+    <div class="field">
+      <label for="username">Admin username</label>
+      <input id="username" type="text" autocomplete="off" placeholder="e.g. system.admin">
+    </div>
+    <div class="field">
+      <label for="passcode">Passcode</label>
+      <input id="passcode" type="password" autocomplete="off" placeholder="Enter admin passcode">
+    </div>
+    <button id="loginBtn" class="primary">Sign in</button>
+    <div id="msg" class="msg"></div>
+  </div>
+
+  <div class="hint">
+    First-time setup? <a href="#" id="firstTimeLink">Create initial admin</a>
+  </div>
+</div>
+
+<div id="toast" hidden style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#172235;color:#fff;padding:10px 16px;border-radius:8px;z-index:999"></div>
+
+<script src="js/opex-session.js"></script>
+<script src="js/opex-common.js"></script>
+
+<script>
+(async function () {
+  "use strict";
+
+  // Prevent the auto-init from opex-common.js from running on this page
+  // (we don't want the Windows handoff on the admin login screen)
+  window.__OPEX_INITED__ = true;
+
+  var $ = function (s) { return document.querySelector(s); };
+
+  function setMsg(text, kind) {
+    var el = $("#msg");
+    el.textContent = text;
+    el.className = "msg " + (kind || "");
+    if (!text) el.style.display = "none";
+  }
+
+  // SHA-256 helper
+  async function sha256(text) {
+    var buf = new TextEncoder().encode(text);
+    var hash = await crypto.subtle.digest("SHA-256", buf);
+    return "sha256:" + Array.from(new Uint8Array(hash))
+      .map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+  }
+
+  // Connect to the shared folder (admin uses the same one as users)
+  var store = new OPEX.Store();
+  var connected = false;
+
+  async function tryRestore() {
+    try {
+      connected = await store.restore();
+    } catch (e) {
+      console.warn("restore failed:", e);
+      connected = false;
+    }
+    if (!connected) {
+      $("#connectBlock").style.display = "block";
+      $("#loginBlock").style.display = "none";
+    } else {
+      $("#connectBlock").style.display = "none";
+      $("#loginBlock").style.display = "block";
+    }
+  }
+
+  $("#connectBtn").onclick = async function () {
+    try {
+      $("#connectBtn").disabled = true;
+      $("#connectBtn").textContent = "Connecting...";
+      await store.connect();
+      connected = true;
+      await tryRestore();
+    } catch (e) {
+      $("#connectBtn").disabled = false;
+      $("#connectBtn").textContent = "Connect shared folder";
+      setMsg("Connect failed: " + e.message, "error");
+    }
+  };
+
+  async function readAuthFile() {
+    return await store.read("_system/admin_auth.json", null);
+  }
+
+  async function writeAuthFile(data) {
+    await store.write("_system/admin_auth.json", data);
+  }
+
+  async function doLogin() {
+    var username = $("#username").value.trim();
+    var passcode = $("#passcode").value;
+    if (!username || !passcode) {
+      setMsg("Enter both username and passcode.", "error");
+      return;
+    }
+
+    $("#loginBtn").disabled = true;
+    $("#loginBtn").textContent = "Signing in...";
+    setMsg("", "");
+
+    try {
+      var auth = await readAuthFile();
+      if (!auth || !auth.admins || !auth.admins.length) {
+        setMsg("No admin accounts exist. Use 'Create initial admin' below.", "warn");
+        return;
+      }
+
+      var admin = auth.admins.find(function (a) {
+        return a.username.toLowerCase() === username.toLowerCase() && a.is_active !== false;
+      });
+      if (!admin) {
+        setMsg("Invalid credentials.", "error");
+        return;
+      }
+
+      var hash = await sha256(passcode + ":" + admin.admin_id);
+      if (hash !== admin.passcode_hash) {
+        setMsg("Invalid credentials.", "error");
+        return;
+      }
+
+      // Create session (sessionStorage - dies on tab close)
+      var session = {
+        admin_id: admin.admin_id,
+        username: admin.username,
+        full_name: admin.full_name,
+        logged_in_at: new Date().toISOString(),
+        expires_at: new Date(Date.now() + 30 * 60 * 1000).toISOString()
+      };
+      sessionStorage.setItem("opex.adminSession", JSON.stringify(session));
+
+      // Audit
+      try {
+        await OPEX.audit(store, "admin.login", admin.admin_id, { username: admin.username });
+      } catch (e) { console.warn("audit log failed:", e); }
+
+      setMsg("Signed in. Loading console...", "ok");
+      setTimeout(function () { location.href = "admin-console.html"; }, 400);
+
+    } catch (e) {
+      console.error(e);
+      setMsg("Login error: " + e.message, "error");
+    } finally {
+      $("#loginBtn").disabled = false;
+      $("#loginBtn").textContent = "Sign in";
+    }
+  }
+
+  $("#loginBtn").onclick = doLogin;
+  $("#passcode").addEventListener("keypress", function (e) {
+    if (e.key === "Enter") doLogin();
+  });
+  $("#username").addEventListener("keypress", function (e) {
+    if (e.key === "Enter") $("#passcode").focus();
+  });
+
+  // First-time admin setup
+  $("#firstTimeLink").onclick = async function (e) {
+    e.preventDefault();
+    if (!connected) {
+      setMsg("Connect the shared folder first.", "error");
+      return;
+    }
+    var existing = await readAuthFile();
+    if (existing && existing.admins && existing.admins.length > 0) {
+      if (!confirm("Admin accounts already exist. Create another one anyway?")) return;
+    }
+    var username = prompt("New admin username (e.g. system.admin):");
+    if (!username || !username.trim()) return;
+    username = username.trim();
+    var fullName = prompt("Full name:", username);
+    if (!fullName) return;
+    var pass1 = prompt("Set passcode (minimum 6 characters):");
+    if (!pass1 || pass1.length < 6) { alert("Passcode must be at least 6 characters."); return; }
+    var pass2 = prompt("Confirm passcode:");
+    if (pass1 !== pass2) { alert("Passcodes do not match."); return; }
+
+    var adminId = "ADM-" + crypto.randomUUID().slice(0, 8).toUpperCase();
+    var passHash = await sha256(pass1 + ":" + adminId);
+
+    var newAdmin = {
+      admin_id: adminId,
+      username: username,
+      full_name: fullName,
+      passcode_hash: passHash,
+      is_active: true,
+      created_at: new Date().toISOString()
+    };
+
+    var auth = existing || { admins: [], settings: { session_minutes: 30 } };
+    auth.admins.push(newAdmin);
+    await writeAuthFile(auth);
+
+    try {
+      await OPEX.audit(store, "admin.create", adminId, { username: username });
+    } catch (ex) { console.warn("audit log failed:", ex); }
+
+    setMsg("Admin account created: " + username + ". You can now sign in.", "ok");
+    $("#username").value = username;
+    $("#passcode").focus();
+  };
+
+  // Initial state
+  await tryRestore();
+
+  // Remove any session pill the auto-init might have put on the page
+  var bar = document.getElementById("opex-session-bar");
+  if (bar) bar.remove();
+
+})();
+</script>
+
+</body>
+</html>

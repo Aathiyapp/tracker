@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>OPEX Launcher</title>
+<HTA:APPLICATION
+  ID="oOPEX"
+  APPLICATIONNAME="OPEX Launcher"
+  BORDER="thin"
+  CAPTION="yes"
+  MAXIMIZEBUTTON="no"
+  MINIMIZEBUTTON="yes"
+  SHOWINTASKBAR="yes"
+  SINGLEINSTANCE="yes"
+  SYSMENU="yes"
+  WINDOWSTATE="normal"
+  SCROLL="yes"/>
+
+<style>
+  body {
+    font-family: Segoe UI, Arial, sans-serif;
+    background: #142238;
+    color: #fff;
+    padding: 20px 24px;
+    font-size: 13px;
+    margin: 0;
+  }
+  h1 { margin: 0 0 4px; font-size: 20px; }
+  h1 span { color: #60a5fa; font-weight: 300; }
+  .sub { color: #a7b8d1; font-size: 11px; margin-bottom: 14px; }
+  .block {
+    background: #1e3a5f;
+    border: 1px solid #2d4a6e;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+  }
+  .row { padding: 2px 0; }
+  .row b { color: #a7b8d1; font-weight: normal; display: inline-block; width: 100px; }
+  .row span { font-weight: 600; }
+  .status {
+    padding: 8px 12px;
+    border-radius: 5px;
+    background: #166534;
+    color: #dcfce7;
+    font-size: 12px;
+    margin-bottom: 10px;
+    word-wrap: break-word;
+  }
+  .status.error { background: #991b1b; color: #fee2e2; }
+  .status.warn { background: #92400e; color: #fef3c7; }
+  label { font-size: 11px; color: #a7b8d1; display: block; margin-top: 8px; }
+  input[type=text] {
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 4px;
+    border: 1px solid #40516b;
+    background: #0f1b2d;
+    color: #fff;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    margin-top: 4px;
+    box-sizing: border-box;
+  }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  button {
+    background: #2563eb;
+    color: #fff;
+    border: 0;
+    border-radius: 5px;
+    padding: 8px 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+  }
+  button.secondary { background: #374151; }
+  button.danger { background: #7f1d1d; }
+</style>
+
+<script language="VBScript">
+  Function GetUser()
+    GetUser = CreateObject("WScript.Network").UserName
+  End Function
+
+  Function GetDomain()
+    GetDomain = CreateObject("WScript.Network").UserDomain
+  End Function
+
+  Function GetComputer()
+    GetComputer = CreateObject("WScript.Network").ComputerName
+  End Function
+
+  Function LaunchBrowser(url)
+    On Error Resume Next
+    LaunchBrowser = False
+    Set objShell = CreateObject("WScript.Shell")
+
+    ' Try Chrome first (best File System Access API support)
+    objShell.Run "cmd /c start """" chrome """ & url & """", 0, False
+    If Err.Number = 0 Then
+      LaunchBrowser = True
+      Exit Function
+    End If
+    Err.Clear
+
+    ' Try common Chrome install paths if PATH lookup fails
+    chromePath1 = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+    chromePath2 = "C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"
+    Set objFSO = CreateObject("Scripting.FileSystemObject")
+    If objFSO.FileExists(chromePath1) Then
+      objShell.Run """" & chromePath1 & """ """ & url & """", 1, False
+      If Err.Number = 0 Then
+        LaunchBrowser = True
+        Exit Function
+      End If
+      Err.Clear
+    End If
+    If objFSO.FileExists(chromePath2) Then
+      objShell.Run """" & chromePath2 & """ """ & url & """", 1, False
+      If Err.Number = 0 Then
+        LaunchBrowser = True
+        Exit Function
+      End If
+      Err.Clear
+    End If
+
+    ' Fallback: Edge
+    objShell.Run "cmd /c start """" msedge """ & url & """", 0, False
+    If Err.Number = 0 Then
+      LaunchBrowser = True
+      Exit Function
+    End If
+    Err.Clear
+
+    ' Last fallback: default browser
+    objShell.Run "cmd /c start """" """ & url & """", 0, False
+    If Err.Number = 0 Then LaunchBrowser = True
+    On Error Goto 0
+  End Function
+</script>
+
+</head>
+<body>
+
+<h1>OPEX <span>CONTROL</span></h1>
+<div class="sub">Intranet launcher - Windows identity handoff</div>
+
+<div class="block">
+  <div class="row"><b>Windows user</b><span id="userInfo">-</span></div>
+  <div class="row"><b>Domain</b><span id="domainInfo">-</span></div>
+  <div class="row"><b>Computer</b><span id="computerInfo">-</span></div>
+</div>
+
+<div id="status" class="status">Initializing...</div>
+
+<label>Application URL (where index.html is located):</label>
+<input type="text" id="appPath" value="file:///X:\5 - Operational Excellence\OPEX\6- Individual\Aathiyappa\Oneportal\submit.html">
+
+<div class="actions">
+  <button id="launchBtn">Launch OPEX in Chrome</button>
+  <button id="copyBtn" class="secondary">Copy URL</button>
+  <button id="closeBtn" class="danger">Close</button>
+</div>
+
+<script language="JavaScript">
+var user = "", domain = "", computer = "";
+
+try { user     = String(GetUser());     } catch(e) {}
+try { domain   = String(GetDomain());   } catch(e) {}
+try { computer = String(GetComputer()); } catch(e) {}
+
+document.getElementById("userInfo").innerText     = user     || "(not detected)";
+document.getElementById("domainInfo").innerText   = domain   || "(not detected)";
+document.getElementById("computerInfo").innerText = computer || "(not detected)";
+
+function setStatus(msg, kind) {
+  var el = document.getElementById("status");
+  el.innerText = msg;
+  el.className = "status" + (kind ? " " + kind : "");
+}
+
+if (user) {
+  setStatus("Detected user: " + user + ". Ready to launch in Chrome.");
+} else {
+  setStatus("Could not detect Windows user.", "error");
+}
+
+function buildUrl() {
+  var basePath = document.getElementById("appPath").value;
+  if (basePath.length === 0) return "";
+  var sep = basePath.indexOf("?") >= 0 ? "&" : "?";
+  return basePath
+    + sep + "user="     + encodeURIComponent(user)
+    + "&domain="   + encodeURIComponent(domain)
+    + "&computer=" + encodeURIComponent(computer)
+    + "&launched=" + (new Date().getTime());
+}
+
+document.getElementById("launchBtn").onclick = function() {
+  if (!user) { setStatus("No user detected - cannot launch.", "error"); return; }
+  var url = buildUrl();
+  if (!url) { setStatus("Please enter the application URL.", "warn"); return; }
+  setStatus("Launching Chrome...");
+  var ok = false;
+  try { ok = LaunchBrowser(url); } catch(e) {
+    setStatus("Launch error: " + e.message, "error");
+    return;
+  }
+  if (ok === true) {
+    setStatus("Launched in Chrome. Closing in 2 seconds...");
+    setTimeout(function(){ try { window.close(); } catch(e) {} }, 2000);
+  } else {
+    setStatus("Chrome launch failed. Use Copy URL and paste into Chrome manually.", "warn");
+  }
+};
+
+document.getElementById("copyBtn").onclick = function() {
+  var url = buildUrl();
+  if (!url) { setStatus("Enter a URL first.", "warn"); return; }
+  try {
+    window.clipboardData.setData("Text", url);
+    setStatus("URL copied. Paste into Chrome.");
+  } catch(e) {
+    setStatus("Clipboard failed. URL: " + url, "warn");
+  }
+};
+
+document.getElementById("closeBtn").onclick = function() {
+  try { window.close(); } catch(e) {}
+};
+</script>
+
+</body>
+</html>

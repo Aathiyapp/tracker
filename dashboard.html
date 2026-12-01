@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operations Dashboard · OPEX</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f3f6fa;
+    color: #172235;
+    font-size: 14px;
+  }
+  .portal-head {
+    background: #142238; color: #fff; padding: 12px 22px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .portal-head .brand-link {
+    color: #fff; text-decoration: none; font-weight: 700;
+    letter-spacing: 1px; font-size: 18px;
+  }
+  .portal-head .brand-link span { color: #60a5fa; font-weight: 300; }
+  .portal-head nav { display: flex; gap: 14px; }
+  .portal-head nav a {
+    color: #d2deed; text-decoration: none; font-size: 13px; font-weight: 600;
+  }
+  .portal-head nav a:hover { color: #fff; }
+  .portal-head nav a.active { color: #60a5fa; }
+
+  main { max-width: 1500px; margin: 24px auto; padding: 0 20px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: #64748b; margin-bottom: 20px; font-size: 13px; }
+
+  .panel {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 20px; box-shadow: 0 5px 20px #1422380a; margin-bottom: 16px;
+  }
+  .panel h2 { font-size: 16px; margin: 0 0 12px; }
+  .panel .hint { color: #64748b; font-size: 12px; margin: 0 0 12px; }
+
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .row.spread { justify-content: space-between; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px; margin-bottom: 16px;
+  }
+  .kpi {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 14px 16px; box-shadow: 0 5px 20px #1422380a;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .kpi:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(37,99,235,0.15);
+    border-color: #2563eb;
+  }
+  .kpi label { font-size: 11px; color: #64748b; display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }
+  .kpi b { font-size: 26px; display: block; }
+  .kpi.alert { border-color: #fecaca; }
+  .kpi.alert label { color: #991b1b; }
+  .kpi.alert b { color: #991b1b; }
+
+  .scope-info {
+    background: #e0f2fe; color: #075985; padding: 8px 14px;
+    border-radius: 7px; font-size: 12px; margin-bottom: 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 8px;
+  }
+  .scope-info .refresh {
+    font-size: 11px; color: #075985;
+  }
+  .scope-info .refresh .live-dot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: #22c55e; margin-right: 4px; animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .status-bar {
+    display: grid; grid-template-columns: 110px 1fr 60px; gap: 10px;
+    align-items: center; padding: 6px 0;
+  }
+  .status-bar .name { font-size: 13px; font-weight: 600; }
+  .status-bar .track {
+    background: #f1f5f9; height: 10px; border-radius: 99px; overflow: hidden;
+  }
+  .status-bar .fill { height: 100%; border-radius: 99px; transition: width 0.3s; }
+  .status-bar .pct { text-align: right; font-size: 12px; color: #64748b; font-weight: 600; }
+
+  .fill.submitted { background: #3b82f6; }
+  .fill.responded { background: #6366f1; }
+  .fill.pended    { background: #f59e0b; }
+  .fill.approved  { background: #16a34a; }
+  .fill.rejected  { background: #dc2626; }
+
+  .queue-tabs {
+    display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: wrap;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .queue-tabs button {
+    background: transparent; border: 0; padding: 8px 14px;
+    color: #64748b; font-weight: 600; font-size: 12px; cursor: pointer;
+    border-bottom: 3px solid transparent;
+  }
+  .queue-tabs button.active { color: #2563eb; border-bottom-color: #2563eb; }
+  .queue-tabs button .count {
+    display: inline-block; background: #e2e8f0; color: #475569;
+    border-radius: 99px; padding: 1px 7px; font-size: 10px; margin-left: 4px;
+  }
+  .queue-tabs button.active .count { background: #dbeafe; color: #1e40af; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+  th {
+    background: #f8fafc; font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.04em; color: #64748b; font-weight: 700;
+  }
+  tr:hover td { background: #f8fafc; }
+  .empty { padding: 30px; text-align: center; color: #64748b; font-size: 13px; }
+
+  .pill {
+    display: inline-block; border-radius: 99px; padding: 3px 9px;
+    font-size: 10px; font-weight: 700; white-space: nowrap;
+  }
+  .pill.submitted { background: #dbeafe; color: #1e40af; }
+  .pill.responded { background: #e0e7ff; color: #3730a3; }
+  .pill.pended    { background: #fef3c7; color: #92400e; }
+  .pill.approved  { background: #dcfce7; color: #166534; }
+  .pill.rejected  { background: #fee2e2; color: #991b1b; }
+
+  .form-breakdown {
+    display: grid; grid-template-columns: 1fr auto auto auto auto auto; gap: 8px;
+    align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f5f9;
+    font-size: 13px;
+  }
+  .form-breakdown:last-child { border-bottom: 0; }
+  .form-breakdown .count {
+    font-weight: 600; font-size: 12px; min-width: 24px; text-align: center;
+  }
+
+  .connect-panel { text-align: center; padding: 40px 20px; }
+  .connect-panel .icon { font-size: 48px; color: #2563eb; margin-bottom: 10px; }
+
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #172235; color: #fff; padding: 12px 20px;
+    border-radius: 8px; font-size: 13px; z-index: 9999;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+  #toast.error { background: #991b1b; }
+  #toast.ok    { background: #166534; }
+
+  @media (max-width: 800px) {
+    .grid2 { grid-template-columns: 1fr; }
+    .portal-head nav { order: 3; width: 100%; }
+    .form-breakdown {
+      grid-template-columns: 1fr auto;
+      grid-gap: 4px;
+    }
+    .form-breakdown .count { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="portal-head">
+  <a href="index.html" class="brand-link">OPEX <span>CONTROL</span></a>
+  <nav>
+    <a href="submit.html">Form Workspace</a>
+    <a href="review.html">Supervisor Review</a>
+    <a href="pend.html">Pend Management</a>
+    <a href="dashboard.html" class="active">Dashboard</a>
+    <a href="processing.html">Processing &amp; Pending</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Operations dashboard</h1>
+  <div class="sub">Live overview of submission workflow, review queues and pend lifecycle. Auto-refreshes every 10 seconds.</div>
+
+  <div id="app"></div>
+</main>
+
+<div id="toast" hidden></div>
+
+<script src="js/opex-session.js"></script>
+<script src="js/opex-common.js"></script>
+
+<script>
+(async function () {
+  "use strict";
+
+  var $ = function (s) { return document.querySelector(s); };
+  var E = OPEX.esc;
+
+  function toast(msg, kind) {
+    var t = $("#toast");
+    t.textContent = msg;
+    t.className = kind || "";
+    t.hidden = false;
+    clearTimeout(window.__toastT);
+    window.__toastT = setTimeout(function () { t.hidden = true; }, 3500);
+  }
+
+  window.__OPEX_INITED__ = true;
+
+  var store = new OPEX.Store();
+  var connected = false;
+  try { connected = await store.restore(); }
+  catch (e) { console.warn("restore failed:", e); }
+  window.__OPEX_STORE__ = store;
+
+  if (!connected) { showConnectScreen(); return; }
+
+  var us = await OPEX.users(store);
+  var windowsUser = (window.OPEXSession && window.OPEXSession.getWindowsUser()) || "";
+  var actor = null;
+  if (windowsUser) {
+    var lower = windowsUser.toLowerCase();
+    actor =
+      us.find(function (u) { return (u.windows_id || "").toLowerCase() === lower; }) ||
+      us.find(function (u) { return (u.employee_id || "").toLowerCase() === lower; }) ||
+      null;
+  }
+  if (!actor || actor.is_active === false) {
+    document.body.innerHTML =
+      '<div style="font-family:Segoe UI,Arial;padding:60px 20px;text-align:center;background:#f3f6fa;color:#172235;min-height:100vh">' +
+      '<div style="max-width:500px;margin:0 auto;background:#fff;padding:36px;border-radius:12px;box-shadow:0 10px 40px #1422380f">' +
+      '<div style="font-size:48px;color:#dc2626">&#9888;</div>' +
+      '<h1 style="margin:10px 0 6px">Access denied</h1>' +
+      '<p style="color:#64748b">Windows user <b>' + E(windowsUser || "(none)") + '</b> is not registered or is inactive.</p>' +
+      '<button onclick="OPEX.disconnect()" style="margin-top:14px;background:#7f1d1d;color:#fff;border:0;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer">Disconnect folder</button>' +
+      '</div></div>';
+    return;
+  }
+
+  window.OPEX_USER = actor;
+  renderSessionPill();
+
+  // ---------- Scoping ----------
+  function isSupervisor() { return ["supervisor", "admin", "builder"].includes(actor.role); }
+  function isAdmin() { return ["admin", "builder"].includes(actor.role); }
+
+  function inScope(r) {
+    if (isAdmin()) return true;
+    if (isSupervisor()) {
+      if (!actor.team_id) return true;
+      return r.team_id === actor.team_id;
+    }
+    return r.submitted_by === actor.user_id;
+  }
+
+  function scopeLabel() {
+    if (isAdmin()) return "Admin view - all teams, all users";
+    if (isSupervisor()) return actor.team_id ? "Team: " + actor.team_id : "Supervisor view - all submissions";
+    return "Your submissions only";
+  }
+
+  // ---------- State ----------
+  var state = {
+    activeQueue: "submitted"
+  };
+
+  // Age bucket helper for pend records (same logic as pend.html)
+  function isPendRecord(r) {
+    return r.status === "pended" || r.pend_lifecycle_status || (r.pend_updates && r.pend_updates.length);
+  }
+  function derivedLifecycle(r) {
+    if (r.pend_lifecycle_status) return r.pend_lifecycle_status;
+    if (r.status === "pended") return "Open";
+    if (r.status === "responded" || r.status === "approved") return "Resolved";
+    if (r.status === "rejected") return "Cancelled";
+    return "Open";
+  }
+  function isClosedPend(r) {
+    var s = derivedLifecycle(r);
+    return s === "Resolved" || s === "Cancelled";
+  }
+  function pendAgeDays(r) {
+    var ref = r.reviewed_at || r.submitted_at;
+    if (!ref) return 0;
+    return (Date.now() - new Date(ref).getTime()) / 86400000;
+  }
+
+  await renderMain();
+
+  setInterval(function () {
+    renderMain().catch(function (e) { console.warn("refresh failed:", e); });
+  }, 10000);
+
+  // ============ RENDER ============
+
+  function showConnectScreen() {
+    var wu = (window.OPEXSession && window.OPEXSession.getWindowsUser()) || "";
+    $("#app").innerHTML =
+      '<div class="panel connect-panel">' +
+      '<div class="icon">&#128193;</div>' +
+      '<h2>Connect your shared OPEX folder</h2>' +
+      '<p>Select the same shared folder the OPEX administrator pointed you to.</p>' +
+      (wu ? '<p style="color:#166534">Detected Windows user: <b>' + E(wu) + '</b></p>' : '') +
+      '<button id="connectBtn" class="primary" style="padding:12px 24px;font-size:14px">Connect shared folder</button>' +
+      '</div>';
+    OPEX.bindConnectButton($("#connectBtn"));
+  }
+
+  function renderSessionPill() {
+    var existing = document.getElementById("opex-session-bar");
+    if (existing) existing.remove();
+
+    var bar = document.createElement("div");
+    bar.id = "opex-session-bar";
+    bar.style.cssText =
+      "position:fixed;top:10px;right:14px;z-index:99999;" +
+      "display:inline-flex;align-items:center;gap:8px;" +
+      "background:#20334d;color:#fff;padding:6px 10px;" +
+      "border-radius:999px;font-size:12px;border:1px solid #40516b;" +
+      "box-shadow:0 4px 14px rgba(0,0,0,.25);" +
+      "font-family:Segoe UI,Arial,sans-serif";
+    bar.innerHTML =
+      '<span><span style="color:#86efac">&#9679;</span> <b>' + E(actor.full_name) + '</b>' +
+      ' <span style="color:#a7b8d1">' + E(actor.role.toUpperCase()) +
+      (actor.team_id ? " &middot; " + E(actor.team_id) : "") + '</span>' +
+      (windowsUser ? ' <span style="color:#a7b8d1;font-size:10px">(' + E(windowsUser) + ')</span>' : '') +
+      '</span>' +
+      '<button id="opex-disconnect" type="button" style="background:#7f1d1d;color:#fff;border:0;' +
+      'border-radius:6px;padding:6px 10px;font-weight:600;cursor:pointer;font-size:11px">Disconnect folder</button>';
+    document.body.appendChild(bar);
+    document.getElementById("opex-disconnect").addEventListener("click", function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (!window.confirm("Disconnect the shared OPEX folder and clear your session?")) return;
+      OPEX.disconnect();
+    });
+  }
+
+  async function renderMain() {
+    var subs = (await OPEX.latestRecords(store)).filter(inScope);
+    var count = function (s) { return subs.filter(function (r) { return r.status === s; }).length; };
+
+    var total     = subs.length;
+    var submitted = count("submitted");
+    var responded = count("responded");
+    var pended    = count("pended");
+    var approved  = count("approved");
+    var rejected  = count("rejected");
+    var awaitingReview = submitted + responded;
+
+    // Pend criticality: open pends older than 7 days
+    var criticalPends = subs.filter(function (r) {
+      return isPendRecord(r) && !isClosedPend(r) && pendAgeDays(r) >= 7;
+    }).length;
+
+    // Build per-form breakdown
+    var byForm = {};
+    subs.forEach(function (r) {
+      if (!byForm[r.form_id]) {
+        byForm[r.form_id] = { name: r.form_name, submitted: 0, responded: 0, pended: 0, approved: 0, rejected: 0, total: 0 };
+      }
+      byForm[r.form_id].total++;
+      if (byForm[r.form_id][r.status] != null) byForm[r.form_id][r.status]++;
+    });
+    var formsArr = Object.values(byForm).sort(function (a, b) { return b.total - a.total; });
+
+    // Items in active queue
+    var queueItems = subs.filter(function (r) { return r.status === state.activeQueue; })
+                         .sort(function (a, b) { return (b.submitted_at || "").localeCompare(a.submitted_at || ""); });
+
+    $("#app").innerHTML =
+      // Scope info strip
+      '<div class="scope-info">' +
+      '<div><b>' + E(scopeLabel()) + '</b> &middot; ' + total + ' submissions total</div>' +
+      '<div class="refresh"><span class="live-dot"></span>Last updated ' + new Date().toLocaleTimeString() + ' &middot; auto-refresh every 10s</div>' +
+      '</div>' +
+
+      // KPIs
+      '<div class="kpis">' +
+        kpi("Total", total, "") +
+        kpi("Awaiting review", awaitingReview, "submitted") +
+        kpi("Pended", pended, "pended") +
+        kpi("Approved", approved, "approved") +
+        kpi("Rejected", rejected, "rejected") +
+        (criticalPends > 0
+          ? '<div class="kpi alert" data-go-pend="1"><label>Critical pends (&ge;7d)</label><b>' + criticalPends + '</b></div>'
+          : '') +
+      '</div>' +
+
+      // Status distribution + form breakdown
+      '<div class="grid2">' +
+      '<div class="panel">' +
+      '<h2>Status distribution</h2>' +
+      (total > 0
+        ? ['submitted','responded','pended','approved','rejected'].map(function (s) {
+            var n = count(s);
+            var pct = total ? Math.round(n / total * 100) : 0;
+            return '<div class="status-bar">' +
+              '<div class="name">' + s.charAt(0).toUpperCase() + s.slice(1) + '</div>' +
+              '<div class="track"><div class="fill ' + s + '" style="width:' + pct + '%"></div></div>' +
+              '<div class="pct">' + n + ' &middot; ' + pct + '%</div>' +
+              '</div>';
+          }).join("")
+        : '<div class="empty">No submissions yet.</div>') +
+      '</div>' +
+
+      '<div class="panel">' +
+      '<h2>By form (' + formsArr.length + ')</h2>' +
+      (formsArr.length
+        ? '<div style="max-height:260px;overflow:auto">' +
+          formsArr.map(function (f) {
+            return '<div class="form-breakdown">' +
+              '<div><b>' + E(f.name) + '</b></div>' +
+              '<div class="count" title="Submitted"><span class="pill submitted">' + f.submitted + '</span></div>' +
+              '<div class="count" title="Responded"><span class="pill responded">' + f.responded + '</span></div>' +
+              '<div class="count" title="Pended"><span class="pill pended">' + f.pended + '</span></div>' +
+              '<div class="count" title="Approved"><span class="pill approved">' + f.approved + '</span></div>' +
+              '<div class="count" title="Rejected"><span class="pill rejected">' + f.rejected + '</span></div>' +
+              '</div>';
+          }).join("") +
+          '</div>'
+        : '<div class="empty">No forms with submissions yet.</div>') +
+      '</div>' +
+      '</div>' +
+
+      // Queue tabs
+      '<div class="panel">' +
+      '<h2>Submissions by status</h2>' +
+      '<div class="queue-tabs">' +
+      ['submitted','responded','pended','approved','rejected'].map(function (s) {
+        return '<button data-queue="' + s + '" class="' + (state.activeQueue === s ? "active" : "") + '">' +
+          s.toUpperCase() + '<span class="count">' + count(s) + '</span></button>';
+      }).join("") +
+      '</div>' +
+
+      (queueItems.length
+        ? '<table><thead><tr>' +
+          '<th>Reference</th><th>Form</th><th>Submitter</th><th>Team</th>' +
+          '<th>Date</th><th>Version</th><th>Status</th>' +
+          '</tr></thead><tbody>' +
+          queueItems.slice(0, 50).map(function (r) {
+            return '<tr>' +
+              '<td><code style="font-size:11px">' + E(r.submission_id) + '</code></td>' +
+              '<td><b>' + E(r.form_name) + '</b></td>' +
+              '<td>' + E(r.submitted_by_name) + '</td>' +
+              '<td>' + E(r.team_id || "—") + '</td>' +
+              '<td>' + E((r.submitted_at || "").slice(0, 16).replace("T", " ")) + '</td>' +
+              '<td>v' + E(r.version) + '</td>' +
+              '<td><span class="pill ' + E(r.status) + '">' + E(r.status) + '</span></td>' +
+              '</tr>';
+          }).join("") +
+          '</tbody></table>' +
+          (queueItems.length > 50
+            ? '<p class="hint" style="margin-top:8px">Showing first 50 of ' + queueItems.length + '. Use Supervisor Review or Pend Management for full workflow actions.</p>'
+            : '')
+        : '<div class="empty">Nothing in the ' + state.activeQueue + ' queue.</div>') +
+      '</div>';
+
+    // Wire queue tabs
+    document.querySelectorAll("[data-queue]").forEach(function (b) {
+      b.onclick = function () {
+        state.activeQueue = b.dataset.queue;
+        renderMain();
+      };
+    });
+
+    // Wire KPI drill-through
+    document.querySelectorAll("[data-kpi]").forEach(function (b) {
+      b.onclick = function () {
+        state.activeQueue = b.dataset.kpi;
+        renderMain();
+        setTimeout(function () {
+          // Scroll to the queue section
+          var queue = document.querySelector(".queue-tabs");
+          if (queue) queue.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 50);
+      };
+    });
+
+    // Critical pends drill-through to pend.html
+    document.querySelectorAll("[data-go-pend]").forEach(function (b) {
+      b.onclick = function () { location.href = "pend.html"; };
+    });
+  }
+
+  function kpi(label, value, drillStatus) {
+    var dataAttr = drillStatus ? ' data-kpi="' + drillStatus + '"' : '';
+    var clickHint = drillStatus ? ' style="cursor:pointer" title="Click to filter queue below"' : '';
+    return '<div class="kpi"' + dataAttr + clickHint + '>' +
+      '<label>' + label + '</label>' +
+      '<b>' + value + '</b>' +
+      '</div>';
+  }
+
+})();
+</script>
+
+</body>
+</html>

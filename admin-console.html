@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Console · OPEX</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f3f6fa;
+    color: #172235;
+    font-size: 14px;
+  }
+  .admin-head {
+    background: #0f1b2d;
+    color: #fff;
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .admin-head .brand { font-size: 18px; letter-spacing: 1px; font-weight: 700; }
+  .admin-head .brand span { color: #60a5fa; font-weight: 300; }
+  .admin-head .tag {
+    background: #fef3c7; color: #92400e; font-size: 10px; font-weight: 700;
+    padding: 3px 10px; border-radius: 99px; letter-spacing: 1px;
+  }
+  .admin-head .session {
+    display: flex; gap: 8px; align-items: center; font-size: 12px;
+  }
+  .admin-head .session b { color: #86efac; }
+  .admin-head .session .timer {
+    background: #20334d; padding: 4px 10px; border-radius: 99px; color: #a7b8d1;
+  }
+  .admin-head button {
+    background: #7f1d1d; color: #fff; border: 0; border-radius: 6px;
+    padding: 7px 12px; font-weight: 600; cursor: pointer; font-size: 12px;
+  }
+  main { max-width: 1400px; margin: 24px auto; padding: 0 20px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: #64748b; margin-bottom: 20px; font-size: 13px; }
+
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid #e2e8f0; margin-bottom: 18px; }
+  .tabs button {
+    background: transparent; border: 0; padding: 10px 18px;
+    color: #64748b; font-weight: 600; font-size: 13px; cursor: pointer;
+    border-bottom: 3px solid transparent;
+  }
+  .tabs button.active { color: #2563eb; border-bottom-color: #2563eb; }
+
+  .panel {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 20px; box-shadow: 0 5px 20px #1422380a; margin-bottom: 16px;
+  }
+  .panel h2 { font-size: 16px; margin: 0 0 12px; }
+  .panel .hint { color: #64748b; font-size: 12px; margin: 0 0 12px; }
+
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .row.spread { justify-content: space-between; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block; font-size: 11px; font-weight: 700;
+    color: #5b687c; margin-bottom: 4px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 9px 11px; border: 1px solid #d5deea;
+    border-radius: 7px; font-size: 13px; font-family: inherit;
+  }
+  .field textarea { min-height: 70px; resize: vertical; }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+  }
+
+  button.primary {
+    background: #2563eb; color: #fff; border: 0; border-radius: 7px;
+    padding: 9px 14px; font-weight: 600; cursor: pointer; font-size: 13px;
+  }
+  button.primary:hover:not(:disabled) { background: #1d4ed8; }
+  button.primary:disabled { background: #94a3b8; cursor: not-allowed; }
+  button.secondary {
+    background: #e2e8f0; color: #334155; border: 0; border-radius: 7px;
+    padding: 9px 14px; font-weight: 600; cursor: pointer; font-size: 13px;
+  }
+  button.secondary:hover:not(:disabled) { background: #cbd5e1; }
+  button.danger {
+    background: #dc2626; color: #fff; border: 0; border-radius: 7px;
+    padding: 9px 14px; font-weight: 600; cursor: pointer; font-size: 13px;
+  }
+  button.small { padding: 5px 10px; font-size: 12px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+  th {
+    background: #f8fafc; font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.04em; color: #64748b; font-weight: 700;
+  }
+  .empty { padding: 30px; text-align: center; color: #64748b; }
+  .pill {
+    display: inline-block; border-radius: 99px; padding: 3px 9px;
+    font-size: 10px; font-weight: 700;
+  }
+  .pill.published { background: #dcfce7; color: #166534; }
+  .pill.draft { background: #e2e8f0; color: #475569; }
+
+  .field-config {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+    padding: 12px; margin-bottom: 10px;
+  }
+  .field-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    align-items: end;
+  }
+  .field-grid .full { grid-column: 1 / -1; }
+  .field-grid .half { grid-column: span 2; }
+  .field-grid label {
+    font-size: 10px; font-weight: 700; color: #5b687c;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    display: block; margin-bottom: 3px;
+  }
+  .field-grid input, .field-grid select {
+    width: 100%; padding: 6px 8px; border: 1px solid #d5deea;
+    border-radius: 5px; font-size: 12px; font-family: inherit;
+  }
+  .field-grid .remove-btn {
+    background: #fee2e2; color: #991b1b; border: 0; border-radius: 5px;
+    padding: 6px 10px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .options-note {
+    font-size: 10px; color: #64748b; margin-top: 2px;
+  }
+  .options-note code {
+    background: #e2e8f0; padding: 1px 4px; border-radius: 3px; font-size: 10px;
+  }
+
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #172235; color: #fff; padding: 12px 20px;
+    border-radius: 8px; font-size: 13px; z-index: 9999;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+  #toast.error { background: #991b1b; }
+  #toast.ok    { background: #166534; }
+
+  @media (max-width: 800px) {
+    .grid2, .field-grid { grid-template-columns: 1fr; }
+    .field-grid .half, .field-grid .full { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+
+<header class="admin-head">
+  <div class="brand">OPEX <span>CONTROL</span></div>
+  <div class="tag">ADMINISTRATOR</div>
+  <div class="session">
+    Signed in as <b id="adminName">...</b>
+    <span class="timer" id="sessionTimer">--:--</span>
+    <button id="logoutBtn">Logout</button>
+  </div>
+</header>
+
+<main>
+  <h1>Administration</h1>
+  <div class="sub">Forms library, users, teams and master dropdown configuration. Changes are written directly to the shared OPEX folder.</div>
+
+  <div class="tabs">
+    <button data-tab="forms" class="active">Forms</button>
+    <button data-tab="users">Users &amp; teams</button>
+    <button data-tab="dropdowns">Dropdowns</button>
+  </div>
+
+  <div id="tabBody"></div>
+</main>
+
+<div id="toast" hidden></div>
+
+<script src="js/opex-session.js"></script>
+<script src="js/opex-common.js"></script>
+
+<script>
+(async function () {
+  "use strict";
+
+  window.__OPEX_INITED__ = true;
+
+  var $ = function (s) { return document.querySelector(s); };
+  var E = OPEX.esc;
+
+  function toast(msg, kind) {
+    var t = $("#toast");
+    t.textContent = msg;
+    t.className = kind || "";
+    t.hidden = false;
+    clearTimeout(window.__toastT);
+    window.__toastT = setTimeout(function () { t.hidden = true; }, 3500);
+  }
+
+  // ---------- Session guard ----------
+  function getSession() {
+    try { return JSON.parse(sessionStorage.getItem("opex.adminSession") || "null"); }
+    catch (e) { return null; }
+  }
+  function saveSession(s) {
+    try { sessionStorage.setItem("opex.adminSession", JSON.stringify(s)); } catch (e) {}
+  }
+  function logout(reason) {
+    try { sessionStorage.removeItem("opex.adminSession"); } catch (e) {}
+    var url = "admin-login.html" + (reason ? "?reason=" + encodeURIComponent(reason) : "");
+    location.href = url;
+  }
+
+  var session = getSession();
+  if (!session) { logout(); return; }
+  if (new Date(session.expires_at) < new Date()) { logout("expired"); return; }
+
+  $("#adminName").textContent = session.full_name + " (" + session.username + ")";
+  $("#logoutBtn").onclick = async function () {
+    if (!confirm("Log out of the admin console?")) return;
+    try { await OPEX.audit(store, "admin.logout", session.admin_id, {}); } catch (e) {}
+    logout();
+  };
+
+  function extendSession() {
+    var s = getSession();
+    if (!s) return;
+    s.expires_at = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+    saveSession(s);
+    session = s;
+  }
+  document.addEventListener("click", extendSession);
+  document.addEventListener("keydown", extendSession);
+
+  function updateTimer() {
+    var s = getSession();
+    if (!s) { logout("expired"); return; }
+    var ms = new Date(s.expires_at).getTime() - Date.now();
+    if (ms <= 0) { logout("expired"); return; }
+    var m = Math.floor(ms / 60000);
+    var ss = Math.floor((ms % 60000) / 1000);
+    $("#sessionTimer").textContent = m + ":" + String(ss).padStart(2, "0") + " left";
+  }
+  setInterval(updateTimer, 1000);
+  updateTimer();
+
+  // ---------- Connect to the shared folder ----------
+  var store = new OPEX.Store();
+  var connected = false;
+  try { connected = await store.restore(); }
+  catch (e) { console.warn("restore failed:", e); }
+
+  if (!connected) {
+    $("#tabBody").innerHTML =
+      '<div class="panel"><h2>Shared folder not connected</h2>' +
+      '<p class="hint">The administrator console needs access to the shared OPEX folder.</p>' +
+      '<button id="connectNow" class="primary">Connect shared folder</button></div>';
+    $("#connectNow").onclick = async function () {
+      try {
+        $("#connectNow").disabled = true;
+        $("#connectNow").textContent = "Connecting...";
+        await store.connect();
+        location.reload();
+      } catch (e) {
+        $("#connectNow").disabled = false;
+        $("#connectNow").textContent = "Connect shared folder";
+        toast("Connect failed: " + e.message, "error");
+      }
+    };
+    return;
+  }
+
+  var pill = document.getElementById("opex-session-bar");
+  if (pill) pill.remove();
+
+  // ---------- Caches ----------
+  var cache = { forms: null, users: null, teams: null, dropdowns: null };
+  async function cForms()     { if (!cache.forms)     cache.forms     = await OPEX.forms(store);  return cache.forms; }
+  async function cUsers()     { if (!cache.users)     cache.users     = await OPEX.users(store);  return cache.users; }
+  async function cTeams()     { if (!cache.teams)     cache.teams     = await OPEX.teams(store);  return cache.teams; }
+  async function cDropdowns() {
+    if (!cache.dropdowns) {
+      var x = await store.read("_system/dropdowns.json", { dropdowns: {} });
+      cache.dropdowns = x.dropdowns || {};
+    }
+    return cache.dropdowns;
+  }
+  function invalidate(k) { cache[k] = null; }
+
+  // ---------- Tabs ----------
+  var tabs = {
+    forms:     renderFormsTab,
+    users:     renderUsersTab,
+    dropdowns: renderDropdownsTab
+  };
+  document.querySelectorAll("[data-tab]").forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll("[data-tab]").forEach(function (x) { x.classList.toggle("active", x === b); });
+      tabs[b.dataset.tab]();
+    };
+  });
+  tabs.forms();
+
+  // ---------------- FORMS TAB ----------------
+  async function renderFormsTab() {
+    $("#tabBody").innerHTML = '<div class="panel"><p class="hint">Loading forms...</p></div>';
+    var fs = await cForms();
+    $("#tabBody").innerHTML =
+      '<div class="panel">' +
+      '<div class="row spread">' +
+      '<div><h2>Form library</h2>' +
+      '<p class="hint">Build once, assign to teams and users, then publish. Published forms immediately appear for assigned users.</p></div>' +
+      '<button id="newFormBtn" class="primary">+ Create new form</button>' +
+      '</div>' +
+      (fs.length
+        ? '<table><thead><tr><th>Form</th><th>Version</th><th>Fields</th><th>Assigned</th><th>Status</th><th></th></tr></thead><tbody>' +
+          fs.map(function (f) {
+            var assignedCount = (f.assigned_teams || []).length + (f.assigned_users || []).length + (f.assigned_roles || []).length;
+            return '<tr>' +
+              '<td><b>' + E(f.name) + '</b><br><small style="color:#64748b">' + E(f.form_id) + '</small></td>' +
+              '<td>v' + E(f.version || 1) + '</td>' +
+              '<td>' + (f.fields || []).length + '</td>' +
+              '<td>' + (assignedCount || '<span style="color:#64748b">None</span>') + '</td>' +
+              '<td><span class="pill ' + (f.is_active === false ? 'draft' : 'published') + '">' +
+                (f.is_active === false ? 'Draft' : 'Published') + '</span></td>' +
+              '<td><button class="secondary small" data-edit="' + E(f.form_id) + '">Edit</button></td>' +
+              '</tr>';
+          }).join("") + '</tbody></table>'
+        : '<div class="empty">No forms created yet. Click "Create new form" to start.</div>') +
+      '</div>';
+
+    $("#newFormBtn").onclick = function () { openFormEditor(null); };
+    document.querySelectorAll("[data-edit]").forEach(function (b) {
+      b.onclick = function () {
+        var form = fs.find(function (x) { return x.form_id === b.dataset.edit; });
+        openFormEditor(form);
+      };
+    });
+  }
+
+  async function openFormEditor(existing) {
+    var ts = await cTeams();
+    var us = await cUsers();
+    var dd = await cDropdowns();
+    var dropdownKeys = Object.keys(dd).sort();
+
+    var f = existing || {
+      form_id: "", name: "", description: "",
+      fields: [], assigned_teams: [], assigned_users: [], assigned_roles: [],
+      requires_review: true, is_active: true
+    };
+
+    $("#tabBody").innerHTML =
+      '<div class="panel">' +
+      '<div class="row spread">' +
+      '<h2>' + (existing ? "Edit form: " + E(existing.name) : "Create new form") + '</h2>' +
+      '<button id="backBtn" class="secondary">&larr; Back to list</button>' +
+      '</div>' +
+
+      '<div class="grid2">' +
+      '<div class="field"><label>Form name *</label><input id="fName" value="' + E(f.name) + '" placeholder="e.g. Motor Claim Intake"></div>' +
+      '<div class="field"><label>Unique form ID *</label><input id="fId" value="' + E(f.form_id) + '" placeholder="e.g. frm_motor_claim"' + (existing ? ' readonly' : '') + '></div>' +
+      '</div>' +
+      '<div class="field"><label>Description</label><textarea id="fDesc">' + E(f.description) + '</textarea></div>' +
+
+      '<h2 style="margin-top:20px">Fields</h2>' +
+      '<p class="hint">For dropdown fields, you can either:<br>' +
+        '&nbsp;&bull; Type inline options in "Options" (comma-separated), OR<br>' +
+        '&nbsp;&bull; Pick a saved <b>master dropdown</b> to reuse a shared list.</p>' +
+      (dropdownKeys.length === 0
+        ? '<p class="hint" style="background:#fef3c7;color:#92400e;padding:8px 10px;border-radius:7px">No master dropdowns saved yet. Create some in the <b>Dropdowns</b> tab to reuse here.</p>'
+        : '') +
+      '<div id="fieldList"></div>' +
+      '<button id="addFieldBtn" class="secondary">+ Add field</button>' +
+
+      '<h2 style="margin-top:20px">Assignment</h2>' +
+      '<div class="grid2">' +
+      '<div class="field"><label>Teams</label><select id="fTeams" multiple size="5">' +
+        ts.map(function (t) {
+          return '<option value="' + E(t.team_id) + '"' + ((f.assigned_teams || []).indexOf(t.team_id) >= 0 ? ' selected' : '') + '>' + E(t.name) + '</option>';
+        }).join("") +
+      '</select><small class="hint">Hold Ctrl to select multiple</small></div>' +
+      '<div class="field"><label>Specific users</label><select id="fUsers" multiple size="5">' +
+        us.map(function (u) {
+          return '<option value="' + E(u.user_id) + '"' + ((f.assigned_users || []).indexOf(u.user_id) >= 0 ? ' selected' : '') + '>' + E(u.full_name) + ' (' + E(u.role) + ')</option>';
+        }).join("") +
+      '</select></div>' +
+      '</div>' +
+      '<div class="field"><label>Roles</label><select id="fRoles" multiple size="4">' +
+        ['submitter', 'supervisor'].map(function (r) {
+          return '<option value="' + r + '"' + ((f.assigned_roles || []).indexOf(r) >= 0 ? ' selected' : '') + '>' + r + '</option>';
+        }).join("") +
+      '</select></div>' +
+
+      '<div class="row" style="margin-top:14px">' +
+      '<label><input type="checkbox" id="fReview"' + (f.requires_review !== false ? ' checked' : '') + '> Requires supervisor review</label>' +
+      '<label><input type="checkbox" id="fActive"' + (f.is_active !== false ? ' checked' : '') + '> Publish / active</label>' +
+      '</div>' +
+
+      '<div class="row" style="margin-top:18px">' +
+      '<button id="saveFormBtn" class="primary">' + (existing ? "Save changes" : "Publish form") + '</button>' +
+      '<button id="cancelFormBtn" class="secondary">Cancel</button>' +
+      '</div>' +
+      '</div>';
+
+    function dropdownOptionHtml(selectedKey) {
+      return '<option value="">— none (use inline options) —</option>' +
+        dropdownKeys.map(function (k) {
+          var count = (dd[k] || []).length;
+          return '<option value="' + E(k) + '"' + (selectedKey === k ? ' selected' : '') + '>' +
+            E(k) + ' (' + count + ' items)</option>';
+        }).join("");
+    }
+
+    function addFieldRow(x) {
+      x = x || { name: "", label: "", type: "text", required: true, options: [], dropdown_key: "" };
+      var div = document.createElement("div");
+      div.className = "field-config";
+      div.innerHTML =
+        '<div class="field-grid">' +
+          '<div><label>Field ID</label><input class="fld-name" value="' + E(x.name) + '" placeholder="status"></div>' +
+          '<div><label>Label</label><input class="fld-label" value="' + E(x.label) + '" placeholder="Status"></div>' +
+          '<div><label>Type</label><select class="fld-type">' +
+            ['text','number','date','datetime-local','textarea','dropdown','checkbox'].map(function (t) {
+              return '<option' + ((x.type || 'text') === t ? ' selected' : '') + '>' + t + '</option>';
+            }).join("") +
+          '</select></div>' +
+          '<div><label>Required</label><input type="checkbox" class="fld-required"' + (x.required ? ' checked' : '') + '></div>' +
+
+          '<div class="half"><label>Master dropdown (for dropdown type)</label>' +
+            '<select class="fld-dropdown-key">' + dropdownOptionHtml(x.dropdown_key || "") + '</select>' +
+            '<div class="options-note">If set, overrides inline options.</div>' +
+          '</div>' +
+          '<div class="half"><label>Inline options (comma-separated)</label>' +
+            '<input class="fld-options" value="' + E((x.options || []).join(",")) + '" placeholder="Open,Closed,Pending">' +
+            '<div class="options-note">Used only when no master dropdown is selected.</div>' +
+          '</div>' +
+
+          '<div><button type="button" class="remove-btn">Remove field</button></div>' +
+        '</div>';
+
+      div.querySelector(".remove-btn").onclick = function () { div.remove(); };
+
+      // Enable/disable dropdown-related inputs based on type
+      var typeSel = div.querySelector(".fld-type");
+      var ddSel = div.querySelector(".fld-dropdown-key");
+      var optInput = div.querySelector(".fld-options");
+
+      function updateDropdownState() {
+        var isDropdown = typeSel.value === "dropdown";
+        ddSel.disabled = !isDropdown;
+        optInput.disabled = !isDropdown;
+        ddSel.style.opacity = isDropdown ? "1" : "0.5";
+        optInput.style.opacity = isDropdown ? "1" : "0.5";
+      }
+      typeSel.addEventListener("change", updateDropdownState);
+      updateDropdownState();
+
+      $("#fieldList").appendChild(div);
+    }
+
+    (f.fields || []).forEach(addFieldRow);
+    if (!(f.fields || []).length) addFieldRow();
+
+    $("#addFieldBtn").onclick = function () { addFieldRow(); };
+    $("#backBtn").onclick = renderFormsTab;
+    $("#cancelFormBtn").onclick = renderFormsTab;
+
+    $("#saveFormBtn").onclick = async function () {
+      var btn = $("#saveFormBtn");
+      btn.disabled = true;
+      btn.textContent = "Publishing...";
+      try {
+        await saveForm(existing);
+        toast("Form saved and published.", "ok");
+        setTimeout(renderFormsTab, 400);
+      } catch (e) {
+        toast(e.message, "error");
+        btn.disabled = false;
+        btn.textContent = existing ? "Save changes" : "Publish form";
+      }
+    };
+  }
+
+  async function saveForm(existing) {
+    var id = $("#fId").value.trim();
+    var name = $("#fName").value.trim();
+    if (!name) throw new Error("Form name is required.");
+    if (!id) throw new Error("Form ID is required.");
+    if (!/^[a-zA-Z0-9_-]+$/.test(id)) throw new Error("Form ID may only contain letters, numbers, underscore and hyphen.");
+
+    var fieldRows = document.querySelectorAll(".field-config");
+    if (!fieldRows.length) throw new Error("Add at least one field.");
+
+    var fields = [];
+    fieldRows.forEach(function (row) {
+      var fname = row.querySelector(".fld-name").value.trim();
+      var flabel = row.querySelector(".fld-label").value.trim();
+      var ftype = row.querySelector(".fld-type").value;
+      var frequired = row.querySelector(".fld-required").checked;
+      var fdropdownKey = row.querySelector(".fld-dropdown-key").value.trim();
+      var foptions = row.querySelector(".fld-options").value.split(",")
+        .map(function (s) { return s.trim(); }).filter(Boolean);
+
+      if (!fname || !flabel) throw new Error("Each field needs both an ID and a label.");
+      if (!/^[a-zA-Z0-9_]+$/.test(fname)) throw new Error("Field ID '" + fname + "' may only contain letters, numbers and underscore.");
+
+      // Dropdown validation: must have EITHER a master key OR inline options
+      if (ftype === "dropdown" && !fdropdownKey && !foptions.length) {
+        throw new Error("Dropdown field '" + flabel + "' needs either a master dropdown selection or inline options.");
+      }
+
+      fields.push({
+        name: fname,
+        label: flabel,
+        type: ftype,
+        required: frequired,
+        options: foptions,
+        dropdown_key: ftype === "dropdown" ? fdropdownKey : ""
+      });
+    });
+
+    var ids = fields.map(function (f) { return f.name; });
+    if (new Set(ids).size !== ids.length) throw new Error("Field IDs must be unique within the form.");
+
+    var fs = await cForms();
+    var obj = {
+      form_id: id,
+      name: name,
+      description: $("#fDesc").value.trim(),
+      fields: fields,
+      assigned_teams: Array.from($("#fTeams").selectedOptions).map(function (o) { return o.value; }),
+      assigned_users: Array.from($("#fUsers").selectedOptions).map(function (o) { return o.value; }),
+      assigned_roles: Array.from($("#fRoles").selectedOptions).map(function (o) { return o.value; }),
+      requires_review: $("#fReview").checked,
+      is_active: $("#fActive").checked,
+      version: existing ? (Number(existing.version || 1) + 1) : 1,
+      created_at: existing ? existing.created_at : new Date().toISOString(),
+      modified_at: new Date().toISOString(),
+      modified_by: session.admin_id
+    };
+
+    var idx = fs.findIndex(function (x) { return x.form_id === id; });
+    if (idx >= 0) fs[idx] = obj; else fs.push(obj);
+
+    await store.write("_system/forms.json", { forms: fs });
+
+    OPEX.audit(store, existing ? "form.update" : "form.publish", id, {
+      version: obj.version, field_count: fields.length, published: obj.is_active
+    }).catch(function (e) { console.warn("audit failed:", e); });
+
+    invalidate("forms");
+  }
+
+  // ---------------- USERS & TEAMS TAB ----------------
+  async function renderUsersTab() {
+    $("#tabBody").innerHTML = '<div class="panel"><p class="hint">Loading...</p></div>';
+    var us = await cUsers();
+    var ts = await cTeams();
+
+    $("#tabBody").innerHTML =
+      '<div class="grid2">' +
+
+      '<div class="panel">' +
+      '<div class="row spread"><h2>Users</h2><button id="addUserBtn" class="primary">+ Add user</button></div>' +
+      (us.length
+        ? '<table><thead><tr><th>Name</th><th>Windows ID</th><th>Role</th><th>Team</th><th>Active</th><th></th></tr></thead><tbody>' +
+          us.map(function (u) {
+            return '<tr>' +
+              '<td><b>' + E(u.full_name) + '</b><br><small style="color:#64748b">' + E(u.employee_id || u.user_id) + '</small></td>' +
+              '<td><code>' + E(u.windows_id || "—") + '</code></td>' +
+              '<td>' + E(u.role) + '</td>' +
+              '<td>' + E(u.team_id || "—") + '</td>' +
+              '<td>' + (u.is_active !== false ? '✓' : '✗') + '</td>' +
+              '<td><button class="secondary small" data-edit-user="' + E(u.user_id) + '">Edit</button></td>' +
+              '</tr>';
+          }).join("") + '</tbody></table>'
+        : '<div class="empty">No users.</div>') +
+      '</div>' +
+
+      '<div class="panel">' +
+      '<div class="row spread"><h2>Teams</h2><button id="addTeamBtn" class="primary">+ Add team</button></div>' +
+      (ts.length
+        ? '<table><thead><tr><th>Name</th><th>ID</th><th>Active</th></tr></thead><tbody>' +
+          ts.map(function (t) {
+            return '<tr><td>' + E(t.name) + '</td><td><code>' + E(t.team_id) + '</code></td>' +
+              '<td>' + (t.is_active !== false ? '✓' : '✗') + '</td></tr>';
+          }).join("") + '</tbody></table>'
+        : '<div class="empty">No teams yet.</div>') +
+      '</div>' +
+
+      '</div>';
+
+    $("#addUserBtn").onclick = function () { openUserEditor(null); };
+    $("#addTeamBtn").onclick = openTeamDialog;
+    document.querySelectorAll("[data-edit-user]").forEach(function (b) {
+      b.onclick = function () {
+        var u = us.find(function (x) { return x.user_id === b.dataset.editUser; });
+        openUserEditor(u);
+      };
+    });
+  }
+
+  async function openUserEditor(existing) {
+    var ts = await cTeams();
+    var u = existing || {
+      user_id: "USR-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
+      employee_id: "", windows_id: "", full_name: "",
+      role: "submitter", team_id: "", is_active: true
+    };
+
+    $("#tabBody").innerHTML =
+      '<div class="panel">' +
+      '<div class="row spread">' +
+      '<h2>' + (existing ? "Edit user" : "Add user") + '</h2>' +
+      '<button id="backBtn" class="secondary">&larr; Back</button>' +
+      '</div>' +
+      '<div class="grid2">' +
+      '<div class="field"><label>Full name *</label><input id="uName" value="' + E(u.full_name) + '"></div>' +
+      '<div class="field"><label>Employee ID *</label><input id="uEmp" value="' + E(u.employee_id) + '"></div>' +
+      '<div class="field"><label>Windows ID (for auto-login)</label><input id="uWin" value="' + E(u.windows_id) + '" placeholder="e.g. firstname.lastname"></div>' +
+      '<div class="field"><label>Role *</label><select id="uRole">' +
+        ['submitter', 'supervisor'].map(function (r) {
+          return '<option value="' + r + '"' + (u.role === r ? ' selected' : '') + '>' + r + '</option>';
+        }).join("") +
+      '</select></div>' +
+      '<div class="field"><label>Team</label><select id="uTeam">' +
+        '<option value="">— no team —</option>' +
+        ts.map(function (t) {
+          return '<option value="' + E(t.team_id) + '"' + (u.team_id === t.team_id ? ' selected' : '') + '>' + E(t.name) + '</option>';
+        }).join("") +
+      '</select></div>' +
+      '<div class="field"><label>Status</label><select id="uActive">' +
+        '<option value="true"' + (u.is_active !== false ? ' selected' : '') + '>Active</option>' +
+        '<option value="false"' + (u.is_active === false ? ' selected' : '') + '>Inactive</option>' +
+      '</select></div>' +
+      '</div>' +
+      '<div class="row" style="margin-top:14px">' +
+      '<button id="saveUserBtn" class="primary">' + (existing ? "Save changes" : "Create user") + '</button>' +
+      '<button id="cancelUserBtn" class="secondary">Cancel</button>' +
+      '</div>' +
+      '</div>' +
+      '<div class="panel"><p class="hint"><b>Note:</b> OPEX end-users do not log in via a password — they are auto-matched by their Windows ID when launching through <code>OPEX.hta</code>. Administrator accounts are managed separately on the admin login page.</p></div>';
+
+    $("#backBtn").onclick = renderUsersTab;
+    $("#cancelUserBtn").onclick = renderUsersTab;
+    $("#saveUserBtn").onclick = async function () {
+      var btn = $("#saveUserBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        var name = $("#uName").value.trim();
+        var emp = $("#uEmp").value.trim();
+        var win = $("#uWin").value.trim();
+        if (!name || !emp) throw new Error("Full name and Employee ID are required.");
+
+        var us = await cUsers();
+        if (!existing && us.some(function (x) { return x.employee_id.toLowerCase() === emp.toLowerCase(); }))
+          throw new Error("Employee ID already exists.");
+        if (win && us.some(function (x) { return x.user_id !== u.user_id && (x.windows_id || "").toLowerCase() === win.toLowerCase(); }))
+          throw new Error("Windows ID already assigned to another user.");
+
+        var obj = {
+          user_id: u.user_id,
+          employee_id: emp,
+          windows_id: win,
+          full_name: name,
+          role: $("#uRole").value,
+          team_id: $("#uTeam").value,
+          is_active: $("#uActive").value === "true",
+          created_at: existing ? existing.created_at : new Date().toISOString(),
+          modified_at: new Date().toISOString()
+        };
+
+        var idx = us.findIndex(function (x) { return x.user_id === u.user_id; });
+        if (idx >= 0) us[idx] = obj; else us.push(obj);
+
+        await store.write("_system/users.json", { users: us });
+        OPEX.audit(store, existing ? "user.update" : "user.create", u.user_id, {
+          employee_id: emp, role: obj.role, team_id: obj.team_id
+        }).catch(function (e) { console.warn("audit failed:", e); });
+
+        invalidate("users");
+        toast("User saved.", "ok");
+        setTimeout(renderUsersTab, 300);
+      } catch (e) {
+        toast(e.message, "error");
+        btn.disabled = false;
+        btn.textContent = existing ? "Save changes" : "Create user";
+      }
+    };
+  }
+
+  async function openTeamDialog() {
+    var name = prompt("Team name (e.g. Claims - Motor):");
+    if (!name || !name.trim()) return;
+    var teamId = prompt("Unique team ID (no spaces, e.g. CLAIMS-MOTOR):");
+    if (!teamId || !teamId.trim()) return;
+    teamId = teamId.trim();
+    if (!/^[A-Z0-9_-]+$/i.test(teamId)) { toast("Team ID may only contain letters, numbers, dash and underscore.", "error"); return; }
+    try {
+      var ts = await cTeams();
+      if (ts.some(function (t) { return t.team_id.toUpperCase() === teamId.toUpperCase(); })) {
+        toast("Team ID already exists.", "error");
+        return;
+      }
+      ts.push({ team_id: teamId, name: name.trim(), is_active: true, created_at: new Date().toISOString() });
+      await store.write("_system/teams.json", { teams: ts });
+      OPEX.audit(store, "team.create", teamId, { name: name.trim() }).catch(function () {});
+      invalidate("teams");
+      toast("Team created.", "ok");
+      renderUsersTab();
+    } catch (e) {
+      toast(e.message, "error");
+    }
+  }
+
+  // ---------------- DROPDOWNS TAB ----------------
+  async function renderDropdownsTab() {
+    $("#tabBody").innerHTML = '<div class="panel"><p class="hint">Loading...</p></div>';
+    var d = await cDropdowns();
+    var keys = Object.keys(d).sort();
+
+    $("#tabBody").innerHTML =
+      '<div class="panel">' +
+      '<h2>Master dropdown library</h2>' +
+      '<p class="hint">Reusable lists of values. When creating a form, pick one of these by its key in the field editor. One item per line.</p>' +
+      '<div id="ddList">' +
+        (keys.length
+          ? keys.map(function (k) {
+              return '<div class="field"><label>' + E(k) + ' <small style="color:#64748b;font-weight:normal">(' + (d[k] || []).length + ' items)</small></label>' +
+                '<textarea data-key="' + E(k) + '" rows="4">' + E((d[k] || []).join("\n")) + '</textarea></div>';
+            }).join("")
+          : '<p class="hint" style="padding:12px;background:#f8fafc;border-radius:7px">No dropdown lists yet. Add one below.</p>') +
+      '</div>' +
+      '<div class="row" style="margin-top:14px">' +
+      '<input id="newKey" placeholder="New dropdown key (e.g. defect_codes)" style="flex:1;padding:9px;border:1px solid #d5deea;border-radius:7px">' +
+      '<button id="addListBtn" class="secondary">+ Add list</button>' +
+      '<button id="saveListsBtn" class="primary">Save all dropdowns</button>' +
+      '</div>' +
+      '</div>';
+
+    $("#addListBtn").onclick = function () {
+      var k = $("#newKey").value.trim();
+      if (!k) { toast("Enter a key first.", "error"); return; }
+      if (!/^[a-z0-9_-]+$/i.test(k)) { toast("Key may only contain letters, numbers, dash and underscore.", "error"); return; }
+      if (document.querySelector('[data-key="' + k + '"]')) { toast("Key already exists.", "error"); return; }
+      var wrap = document.createElement("div");
+      wrap.className = "field";
+      wrap.innerHTML = '<label>' + E(k) + '</label><textarea data-key="' + E(k) + '" rows="4"></textarea>';
+      $("#ddList").appendChild(wrap);
+      $("#newKey").value = "";
+    };
+
+    $("#saveListsBtn").onclick = async function () {
+      var btn = $("#saveListsBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        var out = {};
+        document.querySelectorAll("[data-key]").forEach(function (el) {
+          var values = el.value.split(/\r?\n|,/).map(function (s) { return s.trim(); }).filter(Boolean);
+          out[el.dataset.key] = values;
+        });
+        await store.write("_system/dropdowns.json", { dropdowns: out, modified_at: new Date().toISOString() });
+        OPEX.audit(store, "dropdowns.update", "master", { keys: Object.keys(out) }).catch(function () {});
+        invalidate("dropdowns");
+        toast("Dropdowns saved.", "ok");
+      } catch (e) {
+        toast(e.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save all dropdowns";
+      }
+    };
+  }
+
+})();
+</script>
+
+</body>
+</html>
